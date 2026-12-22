@@ -4913,7 +4913,7 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
     else if (t && !state.brands.size) base = tt;
     else if (b && !state.types.size) base = b + gs;
     else if (state.season && !state.types.size && !state.brands.size && !state.kw.size) base = SEASONS[state.season].title + gs;
-    else if (state.kw.size && !state.types.size && !state.brands.size) base = cap(kwList(state.kw)) + gs;
+    else if (state.kw.size && !state.types.size && !state.brands.size) base = cap(kwNames(state.kw)) + gs;
     else if (g && n === 1) base = GENDERS[g];
     else if (state.sort === "new" && !n) base = "Новинки";
     else if (state.disc >= 50 && n === 1) base = "Скидки от " + state.disc + "%";
@@ -4921,7 +4921,7 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
     if (state.origin) return ORIGIN[state.origin] + (base ? " · " + base : "");
     return base || "Каталог";
   }
-  function kwList(set) { return Array.from(set).map(kwLabel).join(", "); }
+  function kwNames(set) { return Array.from(set).map(kwLabel).join(", "); }
   function updateCatTitle() {
     var t = catTitleText();
     els.catTitle.textContent = t;
@@ -5094,7 +5094,7 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
     if (state.origin) add(ORIGIN[state.origin], "origin", "");
     if (state.gender) add(GENDERS[state.gender], "gender", "");
     if (state.season) add(SEASONS[state.season].title, "season", "");
-    if (state.kw.size) add(cap(kwList(state.kw)), "kw", "");
+    if (state.kw.size) add(cap(kwNames(state.kw)), "kw", "");
     state.sizes.forEach(function (s) { add("Размер " + s, "size", s); });
     state.colors.forEach(function (g) { add("Цвет: " + colorName(g), "color", String(g)); });
     if (state.pmin != null) add("от " + fmt(state.pmin) + " сум", "pmin", "");
@@ -7538,6 +7538,14 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
       els.hq.value = q;
       els.mq.value = q;
       apply();
+      // набрали слово при старых фильтрах («обувь» + «рубашка») и вышло пусто — ищем по всему каталогу, фильтры снимаем
+      if (q && !filtered.length && ALL && activeCount() > 1) {
+        var so = state.sort;
+        state = freshState(); state.sort = so; state.q = q;
+        syncControls();
+        apply();
+        if (filtered.length) toast("С прежними фильтрами ничего не нашлось — показываем по всему каталогу");
+      }
       $("main").scrollIntoView({ block: "start" });
       return;
     }

@@ -314,6 +314,41 @@ class _Client:
 
 # ---------- листинги ----------
 
+def _old_card(c: dict) -> dict:
+    """Карточка нового формата (с 16.12.2026: title.name, media.images, price.sanitizedPrice) -> прежние поля."""
+    title = c.get("title")
+    if not isinstance(title, dict):
+        return c
+    out = dict(c)
+    out["name"], out["brand"] = title.get("name"), title.get("brand")
+    out["hasOfficialSellerBadge"] = bool(title.get("officialSeller"))
+    media = c.get("media") or {}
+    out["images"] = media.get("images") or ([media["image"]] if media.get("image") else [])
+    # sanitizedPrice — цена для всех (в т. ч. «в корзине»); tyPlusPrice и appPrice — только для подписчиков/приложения
+    sp = (c.get("price") or {}).get("sanitizedPrice") or {}
+    out["singlePrice"] = {"salePriceNumeric": (sp.get("finalPrice") or {}).get("value"),
+                          "strikethroughPriceNumeric": (sp.get("strikeThroughPrice") or {}).get("value")}
+    out.pop("price", None)
+    return out
+
+
+def _old_listing(data: dict) -> dict:
+    """data листинга в прежнем виде (total, offsetParameters, appliedSearchStrategy, canonicalFilters, products).
+    С 16.12.2026 сайт кладёт счётчики в pagination, а фильтры — в search.resolvedQuery; старый формат — как есть."""
+    if "total" in data or not isinstance(data.get("pagination"), dict):
+        return data
+    pg, search = data["pagination"], data.get("search") or {}
+    names = {"WebBrand": "brands", "WebCategory": "categories", "WebGender": "genders"}
+    cf: dict[str, list] = {}
+    for f in (search.get("resolvedQuery") or {}).get("filters") or []:
+        key = names.get(str(f.get("filterKey") or f.get("type")))
+        if key:
+            cf.setdefault(key, []).extend({"key": str(v)} for v in f.get("values") or [])
+    return {**data, "total": pg.get("total"), "offsetParameters": pg.get("offsetParameters"),
+            "appliedSearchStrategy": search.get("appliedSearchStrategy"), "canonicalFilters": cf,
+            "products": [_old_card(c) for c in data.get("products") or [] if isinstance(c, dict)]}
+
+
 def _slug(text: str) -> str:
     t = _tr_lower(text).translate(str.maketrans("çğıöşü", "cgiosu"))
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
@@ -403,7 +438,9 @@ class _Crawl:
                 self.nav = _parse_nav(r.text)
                 if not self.nav:
                     print("[trendyol] меню на странице не найдено — подкатегории из запасного списка")
-            data = props["data"]
+            data = _old_listing(props["data"])
+            if data.get("total") is None:       # лучше честный сбой, чем «у бренда 0 товаров»
+                raise ValueError(f"на {url} не найдено число товаров — формат сайта изменился?")
             if expect and not self._matches(data, expect):
                 return None, "другой листинг", None
             return data, r.text, urlsplit(url).path
@@ -1150,6 +1187,10 @@ def fetch(query: Query, **opts) -> list[Product]:
                     print(f"[trendyol] бренд {brand}: ошибка обхода {e.__class__.__name__}: {e}")
                     st = {}
                 st["listed"] = len(crawl.items) - before
+                was = sum(1 for v in prev_items.values() if v.get("brand") == brand)
+                if not st["listed"] and was >= 20:      # весь бренд разом не исчезает — прошлые записи оставляем
+                    crawl.errors += 1
+                    print(f"[trendyol] {brand}: 0 товаров вместо прежних {was} — считаю сбоем обхода")
                 st["seconds"] = round(time.time() - tb)
                 brand_stats[brand] = st
                 print(f"[trendyol] === {brand}: в каталоге {st['listed']} товаров (всего у бренда на сайте "
@@ -1165,6 +1206,9 @@ def fetch(query: Query, **opts) -> list[Product]:
         if not client.listings_ok and not blocked:
             raise RuntimeError(f"trendyol: ни одна страница листинга не разобрана ({crawl.errors} ошибок) — "
                                "сайт недоступен или сменил формат")
+        if not crawl.items and not blocked:         # пустым обходом сохранённую выдачу не затираем
+            raise RuntimeError("trendyol: страницы открываются, но ни одного товара не найдено — "
+                               "похоже, сайт сменил формат; прошлая выдача сохранена")
         if crawl.errors and complete:
             complete, reason = False, f"листингов/страниц с ошибкой: {crawl.errors}"
         if crawl.truncated:

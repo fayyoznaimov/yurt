@@ -219,6 +219,9 @@ def push_github(args) -> int:
         if after == before and not args.seed:
             print("Новых данных YOOX нет (нажмите кнопку «Сохранить YOOX») — в GitHub ничего не отправляю.")
             return 0
+    if not args.seed and run_py("guard.py") != 0:       # импорт потерял строки — ни в облако, ни на сайт
+        print("Каталог после импорта выглядит сломанным — в GitHub ничего не отправляю.")
+        return 1
     push = ["push", "--by", "local"] + (["--seed"] if args.seed else []) + (["--dry-run"] if args.dry_run else [])
     if datastore.main(push) != 0:
         return 1

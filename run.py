@@ -1088,6 +1088,12 @@ def build(cfg: dict, sc: dict, sources: set[str], args) -> None:
         print(f"Фото: свой хост {img.base} — в данных сайта токены вместо адресов магазинов")
     layout = catalog_files.write_site(SITE, public_summary, cfg.get("site", {}), public, admin, img=img)
 
+    # сколько товаров дал каждый источник — для страховки перед публикацией (guard.py)
+    (DATA / "build_counts.json").write_text(json.dumps({
+        "at": sync_state.iso(sync_state.now_utc()), "total": len(live),
+        "sources": {s: {"shown": len(by_source.get(s, [])), "raw": n} for s, n in sorted(seen_by_source.items())}},
+        ensure_ascii=False, indent=1), encoding="utf-8")
+
     # память о запуске: после файлов сайта, чтобы при сбое состояние не убежало вперёд сайта
     for s, i in src_info.items():
         rec = state["sources"].setdefault(s, {})

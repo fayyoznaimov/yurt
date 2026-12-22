@@ -228,7 +228,7 @@ def check(path: Path = WF) -> list[str]:
                 if not (ROOT / script).is_file():
                     errs.append(f"{jname} шаг {n}: нет файла {script}")
             for key, pat in (("pull", r"datastore\.py pull"), ("collect", r"update\.py|run\.py"),
-                             ("save", r"datastore\.py push"), ("deploy", r"deploy\.py")):
+                             ("save", r"datastore\.py push"), ("deploy", r"(?<![\w/])deploy\.py")):
                 if re.search(pat, run):
                     order.append(key)
         if "deploy" in order:

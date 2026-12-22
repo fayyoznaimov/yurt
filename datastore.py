@@ -85,7 +85,7 @@ def bundle_files(root: Path = ROOT) -> list[Path]:
     Заказы (data/orders/, *.sqlite) сюда не входят никогда — см. is_private()."""
     data = root / "data"
     out: list[Path] = []
-    for name in ("state.json", "sold_out.json", "fx.json", "notify_state.json"):
+    for name in ("state.json", "sold_out.json", "fx.json", "notify_state.json", "publish_guard.json"):
         if (data / name).is_file():
             out.append(data / name)
     out += sorted(p for p in data.glob("raw_*.json") if p.is_file())        # и raw_*.meta.json
