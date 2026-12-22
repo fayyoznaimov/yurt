@@ -7,12 +7,18 @@
 <meta name="theme-color" content="#1F3FBF">
 <title>ipakly — брендовая одежда из Италии и Турции</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%231F3FBF'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- шрифты не задерживают первый экран: до загрузки — системные -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Tenor+Sans&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Tenor+Sans&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap"></noscript>
+<link rel="preload" href="fonts/golos-c.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cormorant-c.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* шрифты со своего сайта (OFL): только нужные буквы и толщины */
+@font-face { font-family: "Golos Text"; font-style: normal; font-weight: 400 600; font-display: swap; src: url(fonts/golos-c.woff2) format("woff2"); unicode-range: U+0400-045F, U+0490-0493, U+049A-049B, U+04B2-04B3, U+2116; }
+@font-face { font-family: "Golos Text"; font-style: normal; font-weight: 400 600; font-display: swap; src: url(fonts/golos-l.woff2) format("woff2"); unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2010-2014, U+2018-201E, U+2022, U+2026, U+202F, U+20AC, U+2212; }
+@font-face { font-family: "Tenor Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/tenor-c.woff2) format("woff2"); unicode-range: U+0400-045F, U+0490-0493, U+049A-049B, U+04B2-04B3, U+2116; }
+@font-face { font-family: "Tenor Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/tenor-l.woff2) format("woff2"); unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2010-2014, U+2018-201E, U+2022, U+2026, U+202F, U+20AC, U+2212; }
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 500 600; font-display: swap; src: url(fonts/cormorant-c.woff2) format("woff2"); unicode-range: U+0400-045F, U+0490-0493, U+049A-049B, U+04B2-04B3, U+2116; }
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 500 600; font-display: swap; src: url(fonts/cormorant-l.woff2) format("woff2"); unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2010-2014, U+2018-201E, U+2022, U+2026, U+202F, U+20AC, U+2212; }
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500; font-display: swap; src: url(fonts/cormorant-i-c.woff2) format("woff2"); unicode-range: U+0400-045F, U+0490-0493, U+049A-049B, U+04B2-04B3, U+2116; }
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500; font-display: swap; src: url(fonts/cormorant-i-l.woff2) format("woff2"); unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2010-2014, U+2018-201E, U+2022, U+2026, U+202F, U+20AC, U+2212; }
 /* ---------- токены: риштанская керамика — фарфор, кобальт, чернила ---------- */
 :root {
   --paper: #F4F5F7;      /* фон: холодный фарфор */
@@ -532,6 +538,8 @@ img { display: block; max-width: 100%; }
 .cat-head h1 { margin: 8px 0 0; font: 400 clamp(28px, 5vw, 44px)/1.08 var(--font-display); letter-spacing: -0.015em; }
 .meta { margin: 8px 0 0; color: var(--muted); font-size: 14px; max-width: 72ch; }
 .meta span { white-space: nowrap; }
+/* на телефоне строка под заголовком — в две строки: место под них сразу, чтобы сетка не съезжала */
+@media (max-width: 639.98px) { #metaLine { min-height: 3em; } }
 .admin-line { margin: 10px 0 0; font-size: 13px; color: var(--ink); padding: 8px 12px; border: 1px dashed var(--line); border-radius: 6px; display: inline-block; }
 .admin-line b { font-weight: 600; }
 .admin-brands { margin-top: 10px; font-size: 13px; }
@@ -2212,9 +2220,12 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
         next();
       });
     }
-    // голова и часть из прямой ссылки — сразу; остальные — после головы, по 3 одновременно
+    // голова и часть из прямой ссылки — сразу; остальные — когда страница показала первый экран (go), по 3
+    // одновременно. Не дождались за 6 с после головы — качаем сами
+    var go = false, goTimer = 0;
     function next() {
-      while (headDone && queue.length && active < 3) fetchShard(queue.shift());
+      if (headDone && !go && !goTimer) goTimer = setTimeout(function () { go = true; next(); }, 6000);
+      while (headDone && go && queue.length && active < 3) fetchShard(queue.shift());
       if (!left) postMessage({ t: "send" });
     }
     function startShards(m) {
@@ -2239,9 +2250,10 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
       var m = e.data || {};
       // код normalize присылает главный скрипт страницы (один источник правды): товары готовятся здесь, не в главном потоке
       if (m.norm) { normSrc = m.norm; if (waiting) waiting(); return; }
+      if (m.go) { go = true; if (M) next(); return; }
       if (m.prio != null && m.base == null) {    // страница просит эту часть раньше остальных (открыли товар по ссылке)
         var i = queue.indexOf(m.prio);
-        if (i > 0) { queue.splice(i, 1); queue.unshift(m.prio); }
+        if (i >= 0) { queue.splice(i, 1); if (go) { queue.unshift(m.prio); next(); } else fetchShard(m.prio); }
         return;
       }
       if (m.base != null) { base = m.base; startShards(m); return; }
@@ -2553,7 +2565,6 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
         </div>
         <div class="quick" id="quick"></div>
         <div class="pills" id="pills" aria-label="Выбранные фильтры"></div>
-        <p class="load-note" id="loadNote" hidden></p>
         <div class="snote" id="searchNote" role="status" hidden></div>
         <h2 class="sr">Товары</h2>
         <div class="grid" id="grid" tabindex="-1" aria-busy="true">
@@ -2565,6 +2576,7 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
           <div class="card sk" aria-hidden="true"><div class="media"></div><i></i><i></i><i></i></div>
         </div>
         <div class="empty" id="empty" hidden></div>
+        <p class="load-note" id="loadNote" hidden></p>
         <div class="more" id="more" hidden>
           <p id="progress"></p>
           <button type="button" class="btn ghost" id="moreBtn">Показать ещё</button>
@@ -2645,7 +2657,7 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
 
   /* ---------- константы ---------- */
   var ADMIN = new URLSearchParams(location.search).get("admin") === "1";
-  var BATCH = 48;
+  var BATCH = window.matchMedia("(max-width: 899.98px)").matches ? 16 : 48;     // карточек за раз; дальше — бесконечная прокрутка
   var BRAND_TOP = 15;      // больше брендов — список сворачивается до самых крупных + поиск по брендам
   var SIZE_TOP = 16;       // свёрнутый список размеров — самые ходовые под текущие фильтры
   var sizesOpen = false;
@@ -3507,7 +3519,21 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
     FEED.prioK = k;
     if (FEED.ask) FEED.ask(k);
     for (var i = 1; i < FEED.queue.length; i++) if (FEED.queue[i].k === k) { FEED.queue.unshift(FEED.queue.splice(i, 1)[0]); break; }
+    pumpFeed();
   }
+  // Части, кроме первой, качаются и разбираются, когда заставка ушла: иначе на телефоне разбор 22 тыс. товаров
+  // держал её на экране ещё секунды. Часть с товаром из прямой ссылки (prioK) не ждёт.
+  FEED.calm = false;
+  function feedCalm() {
+    if (FEED.calm) return;
+    FEED.calm = true;
+    if (FEED.go) FEED.go();
+    pumpFeed();
+  }
+  // обычная задача в общей очереди: таймеры и касания не ждут (nextTask через scheduler.yield идёт впереди них).
+  // Не «background»: на занятой странице такая задача может не дождаться очереди
+  var bgTask = window.scheduler && typeof window.scheduler.postTask === "function"
+    ? function () { return window.scheduler.postTask(function () {}, { priority: "user-visible" }); } : function () { return nextTask(); };
   function bytesDone() { var n = 0; for (var k in FEED.bytes) n += FEED.bytes[k]; return n; }
   function bgProgress() { PL.overall(Math.min(1, bytesDone() / FEED.bytesTotal)); }
 
@@ -3522,6 +3548,8 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
     if (FEED.busy) return;
     var job = FEED.queue.shift();
     if (!job) return;
+    var bg = job.k !== 0 && job.k !== FEED.prioK;
+    if (bg && !FEED.calm) { FEED.queue.unshift(job); return; }     // продолжит feedCalm()
     FEED.busy = true;
     var out = [], i = 0, n = job.sh.n || 0;
     (function step() {
@@ -3541,11 +3569,11 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
       loadStats.chunkMax = Math.max(loadStats.chunkMax, Math.round(dt * 10) / 10);
       (loadStats.slices = loadStats.slices || []).push([job.k, end, Math.round(dt * 10) / 10]);
       if (job.k === 0) PL.chunk(i, n);
-      if (i < n) { nextTask().then(step); return; }
+      if (i < n) { (bg ? bgTask() : nextTask()).then(step); return; }
       job.sh = null;
       FEED.busy = false;
       shardDecoded(job.k, out);
-      nextTask().then(pumpFeed);
+      (bg ? bgTask() : nextTask()).then(pumpFeed);
     })();
   }
   // строки индекса -> те же объекты, что из products.json, и через тот же normalize
@@ -3658,6 +3686,8 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
       };
       FEED.reject0 = function (e) { stop(); reject(e); };
       FEED.ask = function (k) { if (!ended) try { L.worker.postMessage({ prio: k }); } catch (e) { /* закрыт */ } };
+      FEED.go = function () { if (!ended) try { L.worker.postMessage({ go: 1 }); } catch (e) { /* закрыт */ } };
+      if (FEED.calm) FEED.go();
       var handle = function (m) {
         if (ended || !m) return;
         var t = m.t;
@@ -3795,7 +3825,7 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
     var next = runFilters(), same = shown <= next.length;
     for (var i = 0; same && i < shown; i++) if (next[i] !== filtered[i]) same = false;
     filtered = next;
-    if (same) { if (shown < BATCH) renderMore(true); else moreBar(); }
+    if (same) { if (shown < BATCH) renderMore(true, BATCH - shown); else moreBar(); }
     else redrawCards();
     updateFacets();
     updateSummary();
@@ -3823,6 +3853,13 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
     el.textContent = "Загружаем ещё " + items(rest) + "…";
   }
 
+  // каталог скрыт, а товары уже все — рисуем его первые карточки в простое: переход в него мгновенный
+  function prepCatalog() {
+    if (curView === "catalog" || !READY) return;
+    if (lastFilterKey === null) { apply({ keepHash: true }); lastFilterKey = "catalog?"; }
+    else if (catalogStale) { catalogStale = false; refreshCatalog(); }
+  }
+
   // все части пришли: окончательные варианты фильтров, корзина, ленты главной, «нет в каталоге» — теперь правда
   function allLoaded() {
     ALL = true;
@@ -3830,32 +3867,46 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
     var L = window.__YL;
     loadStats.allMs = Math.round(performance.now() - (L ? L.t0 : 0));
     _avail = null; _typeCounts = null; _brandCounts = null;
-    var before = JSON.stringify(options);
-    buildOptions();
-    if (JSON.stringify(options) !== before) {
-      sortedCache = {};
-      buildFilters();
-      syncControls();
-      if (curView === "catalog") layoutBrands();
-    }
-    revalidateCart();
-    idle(warmTokens);                         // основы для поиска у дошедших частей — в простое
-    if (homePending && homeDone) homeRails();
-    idle(function () { if (ORIGIN_ROUTE[curView]) renderCollection(parseRoute()); });   // страница коллекции — по всему каталогу
-    if (waitId) {
-      var w = findProduct(waitId), id = waitId;
-      waitId = "";
-      if (w) openProduct(w, true);
-      else if (parseRoute().id) { closeProduct(); writeHash(); toast("Товара {code} уже нет в каталоге", id.slice(0, 20)); }
-    }
-    refreshViews();
-    if (curView === "checkout" && !co.result && !co.busy && !$("coForm")) renderCheckout();
-    updateLoadNote();
-    renderFooter();
-    renderDrawer();
-    PL.bgDone();
-    if (ADMX) { renderHeader(isDemo); ADMX.all(); }
-    perfReport();
+    // по шагу за задачу — ни одной долгой паузы под пальцем
+    var steps = [function () {
+      if (waitId) {
+        var w = findProduct(waitId), id = waitId;
+        waitId = "";
+        if (w) openProduct(w, true);
+        else if (parseRoute().id) { closeProduct(); writeHash(); toast("Товара {code} уже нет в каталоге", id.slice(0, 20)); }
+      }
+      revalidateCart();
+      updateLoadNote();
+      PL.bgDone();
+    }, function () {
+      var before = JSON.stringify(options);
+      buildOptions();
+      if (JSON.stringify(options) !== before) {
+        sortedCache = {};
+        buildFilters();
+        syncControls();
+        if (curView === "catalog") layoutBrands();
+      }
+    }, function () {
+      refreshViews();
+      if (curView === "checkout" && !co.result && !co.busy && !$("coForm")) renderCheckout();
+    }, function () {
+      renderFooter();
+      renderDrawer();
+    }, function () {
+      idle(warmTokens);                         // основы для поиска у дошедших частей — в простое
+      if (homePending && homeDone) homeRails();
+      idle(function () { if (ORIGIN_ROUTE[curView]) renderCollection(parseRoute()); });   // страница коллекции — по всему каталогу
+      idle(function () { idle(prepCatalog); });
+      if (ADMX) { renderHeader(isDemo); ADMX.all(); }
+      perfReport();
+    }];
+    (function run() {
+      var f = steps.shift();
+      if (!f) return;
+      try { f(); } catch (e) { if (window.console) console.error(e); }
+      bgTask().then(run);
+    })();
   }
 
   /* ---- подробности карточки: data/d/<корзина>.<хэш>.js ---- */
@@ -4718,7 +4769,13 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
     }
   }
   // выбранная категория в ленте над сеткой — в поле зрения (лента прокручивается вбок)
+  // Меряем в следующем кадре: замер сразу после вставки карточек заставлял браузер считать всю страницу дважды
+  var chipRaf = 0;
   function revealPressedChip() {
+    if (chipRaf) return;
+    chipRaf = requestAnimationFrame(function () { chipRaf = 0; chipInView(); });
+  }
+  function chipInView() {
     if (!mobile.matches || els.fType.parentNode.parentNode !== els.quick) return;
     var row = els.fType, chip = row.querySelector('.chip[aria-pressed="true"]');
     if (!chip) return;
@@ -4879,10 +4936,14 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
 
   function apply(opts) {
     catalogStale = false;
+    // покупатель у начала сетки — рисуем то, что видно (телефон — 6, компьютер — 12), остаток порции — следующим кадром;
+    // прокручен ниже — порция сразу, чтобы страница не «подпрыгнула»
+    var first = window.scrollY > 400 ? BATCH : mobile.matches ? 6 : 12;
     filtered = runFilters();
     shown = 0;
     els.grid.innerHTML = "";
-    renderMore();
+    renderMore(false, first);
+    if (first < BATCH && filtered.length > first) fillBatch(filtered, first);
     updateFacets();
     updateSummary();
     updateCatTitle();
@@ -4890,6 +4951,12 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
     revealPressedChip();
     if (state.q) evSearchSoon();           // воронка: итоговый поисковый запрос и число найденного
     if (!(opts && opts.keepHash)) writeHash(opts && opts.push);
+  }
+
+  function fillBatch(list, n) {
+    var run = function () { if (filtered === list && shown === n) renderMore(false, BATCH - n); };
+    if (document.hidden) { nextTask().then(run); return; }
+    requestAnimationFrame(function () { setTimeout(run, 0); });
   }
 
   // пол + категория в заголовке: «Мужская обувь», «Женские платья», «Детское нижнее бельё»;
@@ -5344,8 +5411,8 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
   }
 
   // quiet — перерисовка уже показанных карточек (пришла часть каталога): без анимации появления
-  function renderMore(quiet) {
-    var next = filtered.slice(shown, shown + BATCH);
+  function renderMore(quiet, limit) {
+    var next = filtered.slice(shown, shown + (limit || BATCH));
     var fp = filterParams().toString();
     hashBase = fp ? fp + "&" : "";
     var from = els.grid.children.length;
@@ -5438,13 +5505,18 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
   // варианты по шаблону адреса (имён хостов в коде нет): миниатюра окна товара 165×210 / 160×240, карточка 480×720;
   // свой хост фото: <base>/p/<токен>.960.webp → .160.webp (миниатюра) / .480.webp (карточка)
   var IMG_W = /\/p\/([a-z2-7]{16})\.960\.webp$/;
+  // снимок магазина <дата>/<номер>/<ключ>.jpg: рядом готовые варианты 378 и 610 px (≈12 и 25 КБ вместо ≈700 КБ)
+  var IMG_V = /(\/products\/\d{4}\/\d\d\/\d\d\/\d+\/[0-9a-f-]{36})\.(jpe?g|png|webp)$/i;
   function thumbSrc(u) {
+    if (IMG_V.test(u)) return u.replace(IMG_V, "$1_size378_quality70.$2");
+    if (u.indexOf("/product(") >= 0) return u.replace("/product(", "/productcard(");
     if (IMG_W.test(u)) return u.replace(IMG_W, "/p/$1.160.webp");
     if (u.indexOf("width=464&height=591") >= 0) return u.replace("width=464&height=591", "width=165&height=210");
     if (u.indexOf("/mnresize/1200/1800/") >= 0) return u.replace("/mnresize/1200/1800/", "/mnresize/160/240/");
     return u;
   }
   function cardSrc(u) {
+    if (IMG_V.test(u)) return u.replace(IMG_V, "$1_size610_quality70.$2");
     if (IMG_W.test(u)) return u.replace(IMG_W, "/p/$1.480.webp");
     return u.indexOf("/mnresize/1200/1800/") >= 0 ? u.replace("/mnresize/1200/1800/", "/mnresize/480/720/") : u;
   }
@@ -5724,6 +5796,7 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
     revealOpen = true;
     armReveal(document.querySelectorAll(".rv:not(.in)"));
     heroPlay();
+    setTimeout(feedCalm, PL.mode === "full" ? 450 : 60);     // занавес поднялся — теперь остальной каталог
   });
 
   /* ---------- главная ---------- */
@@ -6761,7 +6834,7 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
     return imgs.map(function (src, i) {
       if (i < (from || 0)) return "";
       return '<div class="pv-slide" role="group" aria-roledescription="фото" aria-label="' + (i + 1) + " из " + imgs.length + '">' +
-        '<img src="' + esc(src) + '" alt="' + (i === 0 ? alt : alt + ", фото " + (i + 1)) + '" decoding="async" referrerpolicy="no-referrer"' +
+        "<img " + imgAttrs(src, cardSrc(src)) + ' alt="' + (i === 0 ? alt : alt + ", фото " + (i + 1)) + '" decoding="async" referrerpolicy="no-referrer"' +
         (i === 0 ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"') + "></div>";
     }).join("");
   }
@@ -6836,7 +6909,7 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
     var imgs = goodImgs(p);
     if (imgs.length === pv.n) return;
     var first = els.pvTrack.firstElementChild, img = first && first.querySelector("img");
-    if (pv.n === 1 && img && img.getAttribute("src") === imgs[0]) {
+    if (pv.n === 1 && img && origSrc(img) === imgs[0]) {
       // первое фото уже на экране — дописываем остальные, не пересоздавая его (без мигания)
       first.setAttribute("aria-label", "1 из " + imgs.length);
       els.pvTrack.insertAdjacentHTML("beforeend", pvSlidesHtml(p, imgs, 1));
@@ -6865,8 +6938,30 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
     galPos(pv.idx, false);
   }
 
+  // Окно товара: сначала фото размером с карточку (обычно уже в кэше — видно сразу), затем тихо меняем на полное —
+  // только у снимка на экране. Экономия трафика или медленная сеть — полное фото лишь при увеличении и во весь экран.
+  function pvSharp(force) {
+    var sl = els.pvTrack.children[pv.idx], img = sl && sl.querySelector("img"), o = img && img.getAttribute("data-o");
+    if (!o || img._hi) return;
+    var net = navigator.connection || {};
+    if (!force && (net.saveData || /(^|-)[23]g$/.test(net.effectiveType || ""))) return;
+    img._hi = true;
+    var hi = new Image();
+    hi.referrerPolicy = "no-referrer";
+    var swap = function () {
+      if (!img.isConnected || img.getAttribute("data-o") !== o) return;
+      img.decoding = "sync";                 // уже раскодировано — замена без мигания
+      img.removeAttribute("data-o");
+      img.src = o;
+    };
+    hi.onload = function () { if (hi.decode) hi.decode().then(swap, swap); else swap(); };
+    hi.src = o;                              // не открылось — остаётся лёгкое фото
+  }
+
   function pvSet(i) {
     pv.idx = i;
+    clearTimeout(pv.hiTimer);
+    pv.hiTimer = setTimeout(pvSharp, 350);   // после анимации открытия; при быстром листании — только последнее
     var many = pv.n > 1;
     els.pvCounter.hidden = !many;
     els.pvCounter.textContent = many ? (i + 1) + " / " + pv.n : "";
@@ -6944,6 +7039,7 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
     img.classList.toggle("snap", !!anim);
     img.style.transform = z.s === 1 && !z.tx && !z.ty ? "" : "translate3d(" + z.tx.toFixed(1) + "px, " + z.ty.toFixed(1) + "px, 0) scale(" + z.s.toFixed(3) + ")";
     els.pvTrack.classList.toggle("zoomed", z.s > 1.001);
+    if (z.s > 1.001) pvSharp(true);
     if (anim) setTimeout(function () { img.classList.remove("snap", "zm"); }, 340);
   }
   function galZoomReset(anim) {
@@ -7102,7 +7198,7 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
 
   function pvOnImgError(e) {
     var img = e.target;
-    if (img.tagName !== "IMG" || !pv.cur) return;
+    if (img.tagName !== "IMG" || !pv.cur || tryOrig(img)) return;
     var src = img.getAttribute("src"), p = pv.cur;
     markBad(p, src);
     var slide = img.closest(".pv-slide");
@@ -7130,6 +7226,7 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
   function enterFull() {
     if (!pv.cur || !pv.n || els.pvStage.classList.contains("full")) return;
     toggleFull(true);
+    pvSharp(true);
     try { history.pushState({ pv: pv.cur._code, d: pv.depth + 1, fs: 1 }, "", location.href); pv.depth++; pv.fsHist = true; }
     catch (e) { pv.fsHist = false; }
   }
@@ -9427,9 +9524,8 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0s !import
         lastFilterKey = r.key;
         apply({ keepHash: true });
       } else {
-        apply({ keepHash: true });   // каталог готов заранее — переход в него мгновенный
-        lastFilterKey = "catalog?";
-        readHash(new URLSearchParams());
+        readHash(new URLSearchParams());   // каталог нарисуется при входе в него или в простое (prepCatalog)
+        lastFilterKey = null;
       }
     })).then(nextTask).then(timed("view", function () {
       // части, разобранные за время запуска (часть товара из прямой ссылки — первой), — в каталог до показа

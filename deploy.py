@@ -56,7 +56,7 @@ PUBLIC_FILES = ["index.html", "products.js"]
 LEGACY_FILES = ["products.json"]                   # только если раскладки data/ нет
 OPTIONAL_FILES = ["content.js", "content.json",     # тексты продавца (content.py), если есть
                   "brands.js", "brands.json"]       # логотипы брендов (brands.py), если есть
-PUBLIC_DIRS = ["brand", "img/p", "img/brands"]
+PUBLIC_DIRS = ["brand", "fonts", "img/p", "img/brands"]
 FORBIDDEN = ["products-admin.js", "admin"]         # закрытые данные: файл и папка site/admin/**
 FORBIDDEN_IN_PATH = ["orders", "customers", "channel_state"]   # заказы, покупатели, состояние канала — нигде
 FORBIDDEN_SUFFIXES = (".sqlite", ".sqlite-wal", ".sqlite-shm", ".sqlite-journal", ".jsonl")
@@ -189,6 +189,15 @@ def inject_meta(page: str, out: Path, site: Path) -> str:
     return page[:m.end()] + ("" if page[m.end() - 1:m.end()] == "\n" else "\n") + block + page[m.end():]
 
 
+ANNOUNCE = '<div class="announce" id="announce" hidden></div>'
+
+
+def inject_announce(page: str, site: Path) -> str:
+    """Строка объявления — сразу в странице: иначе она появляется позже и сдвигает всё вниз (на телефоне — на 51 px)."""
+    text = str(_read_json(site / "content.json").get("announcement") or "").strip()
+    return page.replace(ANNOUNCE, f'<div class="announce" id="announce">{html.escape(text)}</div>', 1) if text else page
+
+
 # ---------- контакт для заказов ----------
 
 def contact_problems(site: Path, root: Path) -> list[str]:
@@ -291,7 +300,7 @@ def build_output(out: Path, data_files: list[str], own_img: bool = False) -> Non
             shutil.copytree(SITE / d, out / d)
     (out / ".nojekyll").write_text("", encoding="utf-8")
     page = (out / "index.html").read_text(encoding="utf-8")
-    (out / "index.html").write_text(inject_meta(page, out, SITE), encoding="utf-8", newline="")
+    (out / "index.html").write_text(inject_meta(inject_announce(page, SITE), out, SITE), encoding="utf-8", newline="")
 
 
 def ensure_repo(out: Path, remote: str | None) -> None:
