@@ -47,7 +47,7 @@ PREV_BUNDLE = "bundle.prev.tar.gz.enc"
 MANIFEST = "manifest.json"
 PULL_INFO = DATA / ".datastore.json"       # какой коммит ветки data взят последним (для --force-with-lease)
 KEY_FILE = Path.home() / ".yurt" / "data_key.txt"
-CHANGES_KEEP = 60                           # сколько последних data/changes/*.json хранить в архиве
+CHANGES_KEEP = 20                           # сколько последних data/changes/*.json хранить в архиве
 BACKUPS_KEEP = 2
 OPENSSL_ARGS = ["enc", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-md", "sha256"]
 BRANCH_README = """# Данные каталога (зашифрованы)
@@ -96,12 +96,12 @@ def bundle_files(root: Path = ROOT) -> list[Path]:
             out.append(data / name)
     changes = sorted((data / "changes").glob("*.json")) if (data / "changes").is_dir() else []
     out += changes[-CHANGES_KEEP:]
-    admin = root / "site" / "products-admin.js"     # закупочные данные распроданных карточек (?admin=1)
-    if admin.is_file():
+    adir = root / "site" / "admin"                  # закупочные данные распроданных карточек (?admin=1), по частям
+    parts = sorted(p for p in adir.glob("*.js") if p.is_file()) if adir.is_dir() else []
+    out += parts
+    admin = root / "site" / "products-admin.js"     # то же одним файлом — только если частей нет (иначе это дубль)
+    if admin.is_file() and not any(p.name != "admin.js" for p in parts):
         out.append(admin)
-    adir = root / "site" / "admin"                  # то же, когда каталог большой: по частям (catalog_files.py)
-    if adir.is_dir():
-        out += sorted(p for p in adir.glob("*.js") if p.is_file())
     return [p for p in out if not is_private(p.relative_to(root).as_posix())]
 
 

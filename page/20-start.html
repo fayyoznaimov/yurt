@@ -1,0 +1,317 @@
+</style>
+<script>
+/* Telegram Mini App — раньше всех скриптов (до заставки и роутера). Telegram дописывает к адресу свои параметры:
+   #…tgWebAppData=…&tgWebAppVersion=…&tgWebAppThemeParams=… (у прямых ссылок ещё ?tgWebAppStartParam=…). Здесь:
+   1) они убираются из адреса — маршрут (#/catalog?p=…) остаётся — и сохраняются в sessionStorage так же, как это
+      делает telegram-web-app.js (ключ __telegram__initParams): загрузившись позже, он прочтёт их оттуда. Без
+      sessionStorage адрес не чистится (его дочистит tgInit, а роутер параметры tgWebApp* пропускает);
+   2) start_param «p_КОД» (t.me/<бот>?startapp=p_КОД) — сразу адрес #/catalog?p=КОД: часть каталога с этим товаром
+      грузится вместе с головой, без заставки;
+   3) тема Telegram — класс tg-dark / tg-light до первой отрисовки (без мигания), класс tg — шапка без «Написать»;
+   4) telegram-web-app.js подключается асинхронно (не задерживает страницу) и только внутри Telegram.
+   В обычном браузере (нет ни параметров Telegram, ни window.Telegram.WebApp) здесь ничего не происходит.
+   Всё остальное (кнопки Telegram, «Назад», цвета, высота окна) — в основном скрипте: tgBoot/tgInit, только при
+   непустом Telegram.WebApp.initData; не загрузился скрипт Telegram или initData пуст — классы снимаются (tgOff). */
+(function () {
+  var KEY = "__telegram__initParams", SDK = "https://telegram.org/js/telegram-web-app.js";
+  var T = window.__TG = { on: false, loading: false, failed: false, start: "", cb: null, strip: strip };
+  function dec(s) { try { return decodeURIComponent(String(s).replace(/\+/g, "%20")); } catch (e) { return String(s); } }
+  // hash без «#» -> путь, свои параметры (как есть) и параметры Telegram (tg — раскодированные, raw — как есть)
+  function split(h) {
+    var path = "", qs = h, i;
+    if (h.charAt(0) === "/") { i = h.indexOf("?"); path = i >= 0 ? h.slice(0, i) : h; qs = i >= 0 ? h.slice(i + 1) : ""; }
+    i = path.indexOf("&");                    // «#/cart&tgWebAppData=…» — дописано без «?»
+    if (i >= 0) { qs = path.slice(i + 1) + (qs ? "&" + qs : ""); path = path.slice(0, i); }
+    var r = { path: path, keep: [], tg: {}, raw: [] };
+    qs.split("&").forEach(function (kv) {
+      if (!kv) return;
+      var j = kv.indexOf("="), k = dec(j >= 0 ? kv.slice(0, j) : kv);
+      if (k.indexOf("tgWebApp") === 0) { r.tg[k] = j >= 0 ? dec(kv.slice(j + 1)) : ""; r.raw.push(kv); } else r.keep.push(kv);
+    });
+    return r;
+  }
+  function join(path, keep) { return path ? path + (keep.length ? "?" + keep.join("&") : "") : keep.join("&"); }
+  function strip(h) { var s = split(h); return join(s.path, s.keep); }
+  // как isColorDark в telegram-web-app.js: тёмная тема — bg_color темнее середины
+  function isDark(c) {
+    c = String(c).replace(/[\s#]/g, "");
+    if (c.length === 3) c = c.charAt(0) + c.charAt(0) + c.charAt(1) + c.charAt(1) + c.charAt(2) + c.charAt(2);
+    var r = parseInt(c.substr(0, 2), 16), g = parseInt(c.substr(2, 2), 16), b = parseInt(c.substr(4, 2), 16);
+    return Math.sqrt(0.299 * r * r + 0.587 * g * g + 0.114 * b * b) < 120;
+  }
+  try {
+    var ss = null, stored = null;
+    try { ss = window.sessionStorage; stored = JSON.parse(ss.getItem(KEY) || "null"); } catch (e) { stored = null; }
+    if (!stored || typeof stored !== "object") stored = null;
+    var s = split(location.hash.replace(/^#/, "")), qkeep = [], qtg = false;
+    location.search.replace(/^\?/, "").split("&").forEach(function (kv) {
+      if (!kv) return;
+      if (dec(kv.split("=")[0]) === "tgWebAppStartParam") { T.start = dec(kv.slice(kv.indexOf("=") + 1)); qtg = true; } else qkeep.push(kv);
+    });
+    // W0 — telegram-web-app.js уже на странице (или подмена в тесте); pre — и он видит данные запуска
+    var fresh = !!s.tg.tgWebAppData, W0 = window.Telegram && window.Telegram.WebApp, pre = !!(W0 && W0.initData);
+    if (!fresh && !pre && !(stored && stored.tgWebAppData)) return;      // обычный браузер
+    T.on = true;
+    var saved = !fresh;
+    if (fresh) {
+      var all = stored || {};
+      for (var k in s.tg) all[k] = s.tg[k];
+      try { ss.setItem(KEY, JSON.stringify(all)); saved = true; } catch (e) { saved = false; }
+      if (!T.start) { var m = /(?:^|&)start_param=([^&]*)/.exec(s.tg.tgWebAppData); if (m) T.start = dec(m[1]); }
+    }
+    // товар из start_param — один раз за сессию (после перезагрузки окна Telegram не открывается снова).
+    // «p_КОД-s_метка» — тот же товар, метку источника запоминает основной скрипт (srcStart)
+    var path = s.path, keep = s.keep, sp = /^p_([A-Za-z0-9]{7})(?:-s_[A-Za-z0-9_]{1,32})?$/.exec(T.start || ""), once = null;
+    try { once = ss.getItem("shop.tgStart.v1"); } catch (e) { once = null; }
+    if (sp && once !== T.start && !/(^|&)p=/.test(keep.join("&"))) {
+      path = "/catalog"; keep = ["p=" + sp[1]]; T.routed = T.start;
+      try { ss.setItem("shop.tgStart.v1", T.start); } catch (e) { /* без sessionStorage — откроется и после перезагрузки */ }
+    }
+    var hash = join(path, saved ? keep : keep.concat(s.raw));
+    var url = location.pathname + (qkeep.length ? "?" + qkeep.join("&") : "") + (hash ? "#" + hash : "");
+    // первая запись истории Mini App: «Назад» Telegram отсюда ведёт на главную, а не history.back()
+    var nav = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+    var st = history.state;
+    if (!st && (!nav || nav.type === "navigate")) st = { tg0: 1 };
+    if (s.raw.length || qtg || T.routed || st !== history.state) history.replaceState(st, "", url);
+    var theme = s.tg.tgWebAppThemeParams || (stored && stored.tgWebAppThemeParams) || "", dark = null;
+    try { var bg = (JSON.parse(theme) || {}).bg_color; if (bg) dark = isDark(bg); } catch (e) { dark = null; }
+    if (dark === null && pre && W0.colorScheme) dark = W0.colorScheme === "dark";
+    var d = document.documentElement;
+    d.classList.add("tg");
+    if (dark !== null) d.classList.add(dark ? "tg-dark" : "tg-light");
+    if (!W0) {
+      T.loading = true;
+      var sc = document.createElement("script");
+      sc.src = SDK;
+      sc.async = true;
+      sc.onload = sc.onerror = function (e) { T.loading = false; T.failed = !!(e && e.type === "error"); if (T.cb) T.cb(); };
+      document.head.appendChild(sc);
+    }
+  } catch (e) { /* что-то пошло не так — сайт работает как обычный */ }
+})();
+</script>
+<script>
+/* Самое раннее: режим заставки (до первой отрисовки, без мигания) и загрузка каталога в фоновом потоке.
+   Каталог лежит частями (data/manifest.json + data/i/*.js, см. catalog_files.py): Worker берёт манифест,
+   затем «голову» (первые экраны витрины и новинки) и часть товара из прямой ссылки ?p=, потом остальные части
+   по 3 сразу. Каждая часть — поток байтов (прогресс), JSON.parse здесь же, числовые столбцы уходят на главный
+   поток типизированными массивами без копирования. Нет манифеста (старый сайт) — products.json целиком, как раньше.
+   file:// и старые браузеры — window.__YL.fail, страница грузит products.js (весь каталог или оглавление частей). */
+(function () {
+  var d = document.documentElement, q = location.search, t0 = performance.now();
+  function get(st, k) { try { return window[st].getItem(k); } catch (e) { return null; } }
+  function set(st, k, v) { try { window[st].setItem(k, v); } catch (e) { /* приватный режим */ } }
+  var rmParam = /[?&]reducedmotion=1(&|$)/.test(q);
+  var rm = rmParam || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (rmParam) d.classList.add("rm");
+  if (!rm) d.classList.add("mo");
+  // тёмная витрина (редизайн) — основной вид сайта; ?light=1 — прежняя светлая тема (отладка)
+  if (!/[?&]light=1(&|$)/.test(q)) d.classList.add("lux");
+  // полная заставка — один раз на устройство (localStorage); дальше — только тонкая линия сверху.
+  // Ссылка на товар (#/?p=КОД, старые #…&p=… и ?p=) — никогда не заставка: покупатель пришёл за вещью.
+  // Если в прошлый раз всё было готово быстрее 300 мс (кэш) — без заставки
+  var seen = get("localStorage", "shop.intro") === "1";
+  var prod = /[#?&]p=[A-Za-z0-9]{4,16}(&|$)/.test(location.hash) || /[?&]p=[A-Za-z0-9]{4,16}(&|$)/.test(q);
+  var fast = +get("localStorage", "shop.loadMs") || 0;
+  var mode = seen || prod ? "line" : fast && fast < 300 ? "none" : "full";
+  if (/[?&]intro=1(&|$)/.test(q)) mode = "full";          // отладка: показать заставку ещё раз
+  d.classList.add("intro-" + mode);
+  if (mode === "full") set("localStorage", "shop.intro", "1");
+  var L = window.__YL = { t0: t0, mode: mode, rm: rm, q: [], on: null, fail: false };
+  L.emit = function (m) { if (L.on) L.on(m); else L.q.push(m); };
+  // ?perf=1 — замеры: длинные задачи главного потока и паузы «пульса» (видно и в фоновой вкладке)
+  if (/[?&]perf=1(&|$)/.test(q)) {
+    L.lt = []; L.gaps = []; L.msg = [];
+    try {
+      new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { L.lt.push([Math.round(e.startTime), Math.round(e.duration)]); }); })
+        .observe({ type: "longtask", buffered: true });
+    } catch (e) { /* нет Long Tasks API */ }
+    var ch = new MessageChannel(), last = performance.now();
+    ch.port1.onmessage = function () {
+      var n = performance.now();
+      if (n - last > 50) L.gaps.push([Math.round(last), Math.round(n - last)]);
+      last = n;
+      if (n - t0 < 30000) ch.port2.postMessage(0);
+    };
+    ch.port2.postMessage(0);
+  }
+  if (!/^https?:$/.test(location.protocol) || /[?&]loader=script(&|$)/.test(q) || !window.Worker || !window.fetch ||
+      !window.Blob || !window.URL || !URL.createObjectURL || !window.TextDecoder || !window.ReadableStream) { L.fail = true; return; }
+
+  function worker() {
+    var SLICE = 500;    // старый формат: товаров в одном сообщении (~0,5 МБ)
+    var normSrc = null, waiting = null;
+    var M = null, base = "", queue = [], active = 0, headDone = false, left = 0;
+    function hash32(s) {
+      var h = 2166136261;
+      for (var k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); }
+      return h >>> 0;
+    }
+    function shardOf(id) {
+      var b = hash32(id) & ((M.buckets || 256) - 1);
+      for (var k = 1; k < M.shards.length; k++) { var r = M.shards[k].b; if (r && b >= r[0] && b <= r[1]) return k; }
+      return -1;
+    }
+    // ответ -> текст, по дороге — сколько байтов пришло (не чаще раза в 40 мс)
+    function readText(r, onBytes) {
+      if (!r.body || !r.body.getReader) return r.text();
+      var rd = r.body.getReader(), dec = new TextDecoder(), parts = [], n = 0, last = 0;
+      var pump = function () {
+        return rd.read().then(function (x) {
+          if (x.done) { parts.push(dec.decode()); onBytes(n, true); return parts.join(""); }
+          n += x.value.byteLength;
+          parts.push(dec.decode(x.value, { stream: true }));
+          var now = performance.now();
+          if (now - last > 40) { last = now; onBytes(n, false); }
+          return pump();
+        });
+      };
+      return pump();
+    }
+    // числовые столбцы -> типизированные массивы (передаются без копирования); размеры — плоско + смещения.
+    // r — место в «Рекомендуем», cg — группа цвета (-1 — нет); zk и kw (списки номеров) идут как есть. Старых
+    // сборок без этих столбцов это не касается: нет столбца — нет и массива
+    function pack(sh) {
+      var tr = [], i, a, t;
+      ["b", "ty", "g", "o", "c", "ss", "ip", "is", "ni", "r", "cg"].forEach(function (k) {
+        if (sh[k]) { var t = new Int32Array(sh[k]); sh[k] = t; tr.push(t.buffer); }
+      });
+      ["p", "d", "f"].forEach(function (k) {
+        var a = sh[k];
+        if (!a) return;
+        var t = new Float64Array(a.length);
+        for (var i = 0; i < a.length; i++) t[i] = a[i] == null ? NaN : a[i];
+        sh[k] = t; tr.push(t.buffer);
+      });
+      if (sh.td) { t = new Int32Array(sh.t); sh.t = t; tr.push(t.buffer); }
+      a = sh.s;
+      if (a) {
+        var off = new Uint32Array(a.length + 1), tot = 0;
+        for (i = 0; i < a.length; i++) { off[i] = tot; tot += a[i].length; }
+        off[a.length] = tot;
+        var val = new Uint16Array(tot), k = 0;
+        for (i = 0; i < a.length; i++) for (var j = 0; j < a[i].length; j++) val[k++] = a[i][j];
+        sh.s = null; sh.so = off; sh.sv = val; tr.push(off.buffer, val.buffer);
+      }
+      return tr;
+    }
+    function fetchShard(k, tries) {
+      active++;
+      var t0 = performance.now(), s = M.shards[k];
+      fetch(base + "data/" + s.file).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status + " " + s.file);
+        return readText(r, function (n, done) { postMessage({ t: "sp", k: k, n: n, done: done }); });
+      }).then(function (text) {
+        var t1 = performance.now();
+        if (text.lastIndexOf("__DS(", 0) === 0) text = text.slice(text.indexOf("\n") + 1, text.lastIndexOf("\n)"));
+        var sh = JSON.parse(text);
+        text = null;
+        var tr = pack(sh), t2 = performance.now();
+        postMessage({ t: "shard", k: k, sh: sh, dlMs: t1 - t0, parseMs: t2 - t1 }, tr);
+        active--; left--;
+        if (k === 0) headDone = true;
+        next();
+      }).catch(function (err) {
+        active--;
+        if (!tries) { setTimeout(function () { fetchShard(k, 1); }, 800); return; }
+        left--;
+        postMessage({ t: "serr", k: k, m: String(err && err.message || err) });
+        if (k === 0) headDone = true;
+        next();
+      });
+    }
+    // голова и часть из прямой ссылки — сразу; остальные — когда страница показала первый экран (go), по 3
+    // одновременно. Не дождались за 6 с после головы — качаем сами
+    var go = false, goTimer = 0;
+    function next() {
+      if (headDone && !go && !goTimer) goTimer = setTimeout(function () { go = true; next(); }, 6000);
+      while (headDone && go && queue.length && active < 3) fetchShard(queue.shift());
+      if (!left) postMessage({ t: "send" });
+    }
+    function startShards(m) {
+      fetch(base + "data/manifest.json", { cache: "no-cache" }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).then(function (man) {
+        if (!man || man.layout !== 1 || !man.shards || !man.shards.length) throw new Error("манифест не того формата");
+        M = man;
+        postMessage({ t: "manifest", m: M });
+        var pk = m.prio ? shardOf(m.prio) : -1;
+        left = M.shards.length;
+        for (var k = 1; k < M.shards.length; k++) if (k !== pk) queue.push(k);
+        fetchShard(0);
+        if (pk > 0) fetchShard(pk);
+      }).catch(function (err) {
+        postMessage({ t: "nomanifest", m: String(err && err.message || err) });
+        legacy(base + "products.json");
+      });
+    }
+    self.onmessage = function (e) {
+      var m = e.data || {};
+      // код normalize присылает главный скрипт страницы (один источник правды): товары готовятся здесь, не в главном потоке
+      if (m.norm) { normSrc = m.norm; if (waiting) waiting(); return; }
+      if (m.go) { go = true; if (M) next(); return; }
+      if (m.prio != null && m.base == null) {    // страница просит эту часть раньше остальных (открыли товар по ссылке)
+        var i = queue.indexOf(m.prio);
+        if (i >= 0) { queue.splice(i, 1); if (go) { queue.unshift(m.prio); next(); } else fetchShard(m.prio); }
+        return;
+      }
+      if (m.base != null) { base = m.base; startShards(m); return; }
+      if (m.url) legacy(m.url);
+    };
+    // старый формат: products.json целиком
+    function legacy(url) {
+      var t0 = performance.now(), n = 0;
+      fetch(url, { cache: "no-cache" }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        postMessage({ t: "head", len: +r.headers.get("content-length") || 0, enc: (r.headers.get("content-encoding") || "").toLowerCase() });
+        return readText(r, function (x, done) { n = x; if (!done) postMessage({ t: "p", n: x }); });
+      }).then(function (text) {
+        var tDl = performance.now();
+        postMessage({ t: "p", n: n || text.length, done: true, ms: tDl - t0 });
+        var data = JSON.parse(text);
+        text = null;
+        var tParse = performance.now() - tDl;
+        if (!data || typeof data !== "object" || !Array.isArray(data.products)) throw new Error("в products.json нет products");
+        var list = data.products, N = list.length;
+        self.__IMG = data.img && data.img.base ? data.img : null;     // свой хост фото: normalize строит адреса по токенам
+        postMessage({ t: "meta", summary: data.summary || {}, site: data.site || {}, img: self.__IMG, n: N, bytes: n, dlMs: tDl - t0, parseMs: tParse });
+        var send = function () {
+          waiting = null;
+          var norm = null;
+          try { norm = normSrc ? new Function(normSrc)() : null; } catch (err) { norm = null; }
+          for (var i = 0; i < N; i += SLICE) {
+            var part = list.slice(i, i + SLICE);
+            if (norm) {
+              var ok = [];
+              for (var k = 0; k < part.length; k++) { var p = norm(part[k], i + k); if (p) ok.push(p); }
+              part = ok;
+            }
+            postMessage({ t: "chunk", at: i, n: Math.min(SLICE, N - i), items: part, ready: !!norm });
+          }
+          postMessage({ t: "end", ms: performance.now() - t0 });
+        };
+        // код normalize обычно уже пришёл; если нет — ждём его не дольше 2 с, потом отдаём как есть
+        if (normSrc) send(); else { waiting = send; setTimeout(function () { if (waiting) waiting(); }, 2000); }
+      }).catch(function (err) { postMessage({ t: "err", m: String(err && err.message || err) }); });
+    }
+  }
+  try {
+    var src = URL.createObjectURL(new Blob(["(" + worker + ")()"], { type: "text/javascript" }));
+    var w = new Worker(src);
+    w.onmessage = function (e) {
+      if (!L.msg) { L.emit(e.data); return; }
+      var s = performance.now(), m = e.data;           // e.data — здесь происходит разбор structured clone
+      L.emit(m);
+      L.msg.push([m.t, Math.round((performance.now() - s) * 10) / 10]);
+    };
+    w.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); L.emit({ t: "err", m: (e && e.message) || "worker" }); };
+    // товар из прямой ссылки (#/?p=КОД) — его часть каталога грузится вместе с головой
+    var pm = /[?&]p=([A-Za-z0-9]{4,16})(&|$)/.exec(location.hash);
+    L.prio = pm ? pm[1].toUpperCase() : "";
+    w.postMessage({ base: new URL(".", location.href).href, prio: L.prio });
+    L.worker = w; L.src = src;
+  } catch (e) { L.fail = true; }
+})();
+</script>

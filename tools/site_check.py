@@ -17,6 +17,7 @@ import re
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -123,6 +124,7 @@ def walk(base: str, name: str) -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Проверка витрины в браузере")
     ap.add_argument("--base", default="", help="готовый адрес вместо своего тестового сервера")
+    ap.add_argument("--raw", action="store_true", help="проверять site/index.html как есть, а не сжатую версию для публикации")
     a = ap.parse_args()
     try:
         from playwright.sync_api import sync_playwright
@@ -133,9 +135,15 @@ def main() -> int:
         return 2
     t0, srv, base = time.time(), None, a.base.rstrip("/")
     if not base:
-        port = free_port()
+        port, extra = free_port(), []
+        if not a.raw:                      # проверяем ровно то, что увидит покупатель, — страницу после сжатия
+            sys.path.insert(0, str(ROOT))
+            import page_build
+            tmp = Path(tempfile.gettempdir()) / f"site_check_{port}.html"
+            tmp.write_text(page_build.compact((ROOT / "site/index.html").read_text(encoding="utf-8")), encoding="utf-8")
+            extra = ["--page", str(tmp)]
         base = f"http://127.0.0.1:{port}"
-        srv = subprocess.Popen([sys.executable, str(ROOT / "tools/serve_test.py"), "--port", str(port), "--placeholder"],
+        srv = subprocess.Popen([sys.executable, str(ROOT / "tools/serve_test.py"), "--port", str(port), "--placeholder", *extra],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(150):
             try:
@@ -149,6 +157,7 @@ def main() -> int:
     finally:
         if srv:
             srv.terminate()
+            Path(extra[1]).unlink(missing_ok=True) if extra else None
     for b in bad:
         print("  ✗ " + b)
     print(f"{'САЙТ СЛОМАН, проблем: %d' % len(bad) if bad else 'Сайт работает: поиск, фильтры, товар, корзина'} · {time.time() - t0:.0f} с")

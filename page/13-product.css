@@ -1,0 +1,189 @@
+/* ---------- окно товара ---------- */
+.pv { position: fixed; inset: 0; z-index: 45; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.pv-scrim { position: absolute; inset: 0; background: var(--scrim); animation: pv-fade .2s ease; }
+.pv-box {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  width: min(1180px, 100%); height: min(900px, 100%);
+  background: var(--paper); border-radius: 14px; overflow: hidden;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .3);
+  animation: pv-pop .22s cubic-bezier(.2, .7, .2, 1);
+}
+.pv-box:focus { outline: none; }
+@keyframes pv-fade { from { opacity: 0; } }
+@keyframes pv-pop { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+@keyframes pv-up { from { opacity: .4; transform: translateY(40px); } }
+.pv-close {
+  position: absolute; top: 12px; right: 12px; z-index: 6;
+  background: var(--surface); border-radius: 999px; box-shadow: 0 1px 6px rgba(0, 0, 0, .18);
+}
+.pv-close:hover { background: var(--surface); color: var(--link); }
+
+.pv-gallery { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--media); }
+.pv-stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+/* лента фото — на transform (galPos / жесты galBind): свайп, инерция и «резинка» на краях, щипок до 3×, двойной тап 2×.
+   touch-action: pan-y — вертикальная прокрутка окна остаётся у браузера; во весь экран и при увеличении — none */
+.pv-track {
+  position: absolute; inset: 0; display: flex; overflow: visible; outline: none; touch-action: pan-y;
+  transform: translate3d(0, 0, 0); user-select: none; -webkit-user-select: none;
+}
+/* overflow: visible — слайды выходят за ленту вправо и въезжают в кадр сдвигом ленты; режет их сцена (.pv-stage) */
+.pv-track.zoomed, .pv-stage.full .pv-track { touch-action: none; }
+.pv-track.drag { will-change: transform; }
+.pv-track.snap { transition: transform var(--gal-d, 380ms) var(--ease-out); }
+.pv-slide { position: relative; flex: 0 0 100%; height: 100%; overflow: hidden; cursor: zoom-in; }
+.pv-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: 0 0; pointer-events: none; -webkit-user-drag: none; }
+.pv-slide img.zm { will-change: transform; }
+.pv-slide img.snap { transition: transform 320ms var(--ease-out); }
+.pv-track.zoomed .pv-slide { cursor: grab; }
+.pv-expand {
+  position: absolute; right: 12px; bottom: 12px; z-index: 3; width: 38px; height: 38px; border-radius: 999px;
+  background: rgba(20, 26, 46, .62); color: #fff;
+}
+.pv-expand:hover { background: rgba(20, 26, 46, .8); }
+.pv-stage.noimg .pv-expand { display: none; }
+.pv-dots { position: absolute; left: 50%; bottom: 16px; z-index: 3; display: none; gap: 6px; transform: translateX(-50%); pointer-events: none; }
+.pv-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .38); }
+.pv-dots i.on { background: #fff; }
+.pv-nav {
+  position: absolute; top: 50%; z-index: 3; width: 44px; height: 44px; margin-top: -22px;
+  display: grid; place-items: center; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--surface); color: var(--ink); box-shadow: 0 1px 6px rgba(0, 0, 0, .2); opacity: .94;
+}
+.pv-nav:hover { opacity: 1; color: var(--link); }
+.pv-nav.prev { left: 12px; }
+.pv-nav.next { right: 12px; }
+.pv-nav:disabled { opacity: 0; pointer-events: none; }
+.pv-counter {
+  position: absolute; left: 12px; bottom: 12px; z-index: 3; pointer-events: none;
+  padding: 4px 10px; border-radius: 999px; background: rgba(20, 26, 46, .62); color: #fff;
+  font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums;
+}
+.pv-stage .badge { z-index: 3; left: 12px; top: 12px; }
+.pv-thumbs { flex: none; display: flex; gap: 8px; padding: 10px 12px; overflow-x: auto; background: var(--paper); scrollbar-width: thin; }
+.pv-thumb {
+  flex: none; position: relative; width: 54px; aspect-ratio: 3 / 4; padding: 0; overflow: hidden; cursor: pointer;
+  border: 2px solid transparent; border-radius: 6px; background: var(--media); opacity: .7;
+}
+.pv-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pv-thumb:hover { opacity: 1; }
+.pv-thumb[aria-current="true"] { border-color: var(--ink); opacity: 1; }
+
+/* полноэкранный просмотр фото (enterFull / requestUnfull): чёрный экран, те же жесты, свайп вниз закрывает,
+   своя запись в истории (state.fs) — «Назад» браузера и Telegram закрывают сначала его */
+.pv-stage.full { position: fixed; inset: 0; z-index: 70; background: #000; max-height: none; aspect-ratio: auto; }
+.pv-stage.full .pv-slide { cursor: default; }
+.pv-stage.full .badge, .pv-stage.full .pv-expand { display: none; }
+.pv-stage.full .pv-nav { background: rgba(255, 255, 255, .12); color: #fff; box-shadow: none; }
+.pv-stage.full .pv-nav:hover { background: rgba(255, 255, 255, .24); color: #fff; }
+.pv-stage.full .pv-counter { bottom: max(16px, env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .12); }
+.pv-stage.full .pv-dots { display: flex; bottom: max(18px, env(safe-area-inset-bottom)); }
+.pv-stage.full .pv-dots:empty { display: none; }
+.pv-unfull { display: none; position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 4; color: #fff; background: rgba(255, 255, 255, .14); border-radius: 999px; }
+.pv-unfull:hover { background: rgba(255, 255, 255, .26); }
+.pv-stage.full .pv-unfull { display: grid; }
+.pv-stage.full.leave { transition: opacity 220ms var(--ease-in); }
+
+.pv-info { display: flex; flex-direction: column; min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 34px 36px 30px; }
+.pv-brand { align-self: flex-start; margin: 0; padding-right: 44px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--muted); overflow-wrap: anywhere; text-decoration: none; }
+a.pv-brand:hover { color: var(--cobalt); text-decoration: underline; text-underline-offset: 3px; }
+.pv-title { margin: 6px 0 0; padding-right: 44px; font: 400 clamp(22px, 2.3vw, 30px)/1.18 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
+.pv-pricebox { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 18px; }
+.pv-price { margin: 0; font: 600 clamp(24px, 2.6vw, 30px)/1.1 var(--font-ui); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.pv-price .cur, .pv-bar-price .cur { font: 500 .55em var(--font-ui); letter-spacing: 0; color: var(--muted); }
+.pv-disc { padding: 6px 8px; border-radius: 4px; background: var(--cobalt); color: var(--on-cobalt); font: 600 14px/1 var(--font-ui); font-variant-numeric: tabular-nums; }
+/* доверие сразу под ценой: три коротких факта (content.json → trust_short) */
+.pv-trust { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.pv-trust li { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.35; }
+.pv-trust svg { flex: none; width: 22px; height: 22px; color: var(--cobalt); }
+.pv-sec { margin-top: 24px; }
+.pv-sec > h3, .pv-sec-head h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; }
+.pv-sec h3 small { font-size: inherit; font-weight: 500; color: var(--muted); }
+.pv-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pv-sec-head .linkbtn { margin-bottom: 10px; }
+.pv-sizes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pv-sizes li {
+  min-width: 46px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface);
+  text-align: center; font-size: 14px; font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums;
+}
+.pv-sizes li.hit { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+/* панель заказа: главная кнопка «Заказать в Telegram» (или «Оформить заказ» после «В корзину») + второстепенная.
+   Липкая снизу: на компьютере — внутри колонки описания, на телефоне — внизу окна */
+.pv-actions {
+  position: sticky; bottom: 0; z-index: 4;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center;
+  margin-top: 24px; padding: 12px 0 14px; background: var(--paper); border-top: 1px solid var(--line);
+}
+.pv-actions > * { grid-column: 1 / -1; }
+.pv-main { display: flex; gap: 10px; min-width: 0; }
+.pv-main .pv-tg { flex: 1 1 auto; min-width: 0; }
+.pv-main .pv-call { flex: none; }
+.pv-bar-price { display: none; }
+.pv .order { min-height: 52px; font-size: 15px; border-radius: 8px; }
+.pv-actions .btn { min-height: 48px; font-size: 15px; border-radius: 8px; }
+.pv-actions .pv-tg, .pv-actions .pv-go { min-height: 54px; width: 100%; font-size: 16px; }
+.pv-tg, .pv-go { background: var(--cobalt); border-color: var(--cobalt); color: var(--on-cobalt); }
+.pv-tg:hover, .pv-go:hover { background: var(--cobalt-deep); border-color: var(--cobalt-deep); color: var(--on-cobalt); }
+.pv-tg svg, .pv-call svg { flex: none; }
+.pv-actions .pv-call { min-height: 54px; padding: 10px 16px; }
+.mo .pv-go { animation: pop-btn var(--dur-3) var(--ease-spring); }
+.pv-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 8px; }
+.pv-tools .code { min-height: 44px; font-size: 14px; }
+.pv-share { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border: 0; background: none; padding: 6px 0; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--muted); }
+.pv-share:hover { color: var(--ink); }
+.pv-props { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; font-size: 14px; }
+.pv-props dt { color: var(--muted); }
+.pv-props dd { margin: 0; overflow-wrap: anywhere; }
+.pv-details { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.pv-details li::marker { color: var(--muted); }
+.pv-desc { margin: 0; font-size: 14px; line-height: 1.62; max-width: 62ch; white-space: pre-line; }
+.pv-props + .pv-details, .pv-props + .pv-desc, .pv-details + .pv-desc { margin-top: 14px; }
+.pv .adm { margin-top: 26px; font-size: 13px; }
+.pv-acc { margin-top: 22px; border-top: 1px solid var(--line); }
+.pv-acc details { border-bottom: 1px solid var(--line); }
+.pv-acc summary { display: flex; align-items: center; gap: 10px; padding: 13px 0; cursor: pointer; list-style: none; font-size: 14px; font-weight: 500; }
+.pv-acc summary::-webkit-details-marker { display: none; }
+.pv-acc summary svg { flex: none; color: var(--cobalt); }
+.pv-acc summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg) translateY(-3px); }
+.pv-acc details[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
+.pv-acc .acc-body { padding: 0 0 14px; font-size: 14px; color: var(--muted); }
+.pv-acc .acc-body p { margin: 0 0 8px; }
+.pv-acc .acc-body ul { margin: 0 0 8px; padding-left: 18px; }
+.pv-acc .acc-body a { font-weight: 500; }
+.pv-recs .rec { margin-top: 30px; }
+.pv-recs .sec-head { margin-bottom: 12px; }
+.pv-recs .sec-head h2 { font-size: 20px; }
+.pv-recs .rail { margin: 0 -36px; padding: 0 36px 6px; scroll-padding: 0 36px; gap: 12px; }
+.pv-recs .mcard { flex-basis: 140px; }
+
+@media (max-width: 819.98px) {
+  .pv { padding: 0; align-items: stretch; }
+  .pv-box {
+    display: flex; flex-direction: column; width: 100%; height: 100%; border-radius: 0; box-shadow: none;
+    overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; animation: pv-up .26s cubic-bezier(.2, .7, .2, 1);
+  }
+  .pv-close { position: fixed; top: 10px; right: 10px; }
+  .pv-gallery { flex: none; display: block; }
+  .pv-stage { flex: none; width: 100%; aspect-ratio: 3 / 4; max-height: 74vh; max-height: 74svh; }
+  .pv-nav { width: 36px; height: 36px; margin-top: -18px; opacity: .8; }
+  .pv-nav.prev { left: 8px; }
+  .pv-nav.next { right: 8px; }
+  .pv-thumbs { padding: 8px var(--gutter); }
+  .pv-thumb { width: 46px; }
+  .pv-info { flex: 1 0 auto; overflow: visible; padding: 18px var(--gutter) 0; }
+  .pv-brand, .pv-title { padding-right: 0; }
+  .pv-recs .rail { margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter) 6px; scroll-padding: 0 var(--gutter); }
+  /* на телефоне панель заказа — внизу окна: цена и «В корзину» сверху, главная кнопка во всю ширину под большим пальцем */
+  .pv-actions {
+    order: 50; gap: 8px 12px;
+    margin: 26px calc(-1 * var(--gutter)) 0; padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 24px -18px rgba(20, 26, 46, .45);
+  }
+  .pv-actions .pv-bar-price { display: block; grid-column: 1; grid-row: 1; margin: 0; font: 600 18px/1.15 var(--font-ui); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pv-bar-price .cur { font-size: .7em; }
+  .pv-actions .pv-buy, .pv-actions .pv-more { grid-column: 2; grid-row: 1; }
+  .pv-actions .pv-main, .pv-actions .pv-go { grid-row: 2; }
+  .pv-actions .btn.ghost { min-height: 44px; padding: 8px 16px; }
+  .pv-actions .order { min-height: 48px; }
+  .pv .adm { margin-bottom: 8px; }
+}
+

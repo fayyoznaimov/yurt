@@ -1,0 +1,229 @@
+/* шрифты со своего сайта (OFL): только нужные буквы и толщины */
+@font-face { font-family: "Golos Text"; font-style: normal; font-weight: 400 600; font-display: swap; src: url(fonts/golos-c.woff2) format("woff2"); unicode-range: U+0400-045F, U+0490-0493, U+049A-049B, U+04B2-04B3, U+2116; }
+@font-face { font-family: "Golos Text"; font-style: normal; font-weight: 400 600; font-display: swap; src: url(fonts/golos-l.woff2) format("woff2"); unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2010-2014, U+2018-201E, U+2022, U+2026, U+202F, U+20AC, U+2212; }
+@font-face { font-family: "Tenor Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/tenor-c.woff2) format("woff2"); unicode-range: U+0400-045F, U+0490-0493, U+049A-049B, U+04B2-04B3, U+2116; }
+@font-face { font-family: "Tenor Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/tenor-l.woff2) format("woff2"); unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2010-2014, U+2018-201E, U+2022, U+2026, U+202F, U+20AC, U+2212; }
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 500 600; font-display: swap; src: url(fonts/cormorant-c.woff2) format("woff2"); unicode-range: U+0400-045F, U+0490-0493, U+049A-049B, U+04B2-04B3, U+2116; }
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 500 600; font-display: swap; src: url(fonts/cormorant-l.woff2) format("woff2"); unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2010-2014, U+2018-201E, U+2022, U+2026, U+202F, U+20AC, U+2212; }
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500; font-display: swap; src: url(fonts/cormorant-i-c.woff2) format("woff2"); unicode-range: U+0400-045F, U+0490-0493, U+049A-049B, U+04B2-04B3, U+2116; }
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500; font-display: swap; src: url(fonts/cormorant-i-l.woff2) format("woff2"); unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2010-2014, U+2018-201E, U+2022, U+2026, U+202F, U+20AC, U+2212; }
+/* ---------- токены: риштанская керамика — фарфор, кобальт, чернила ---------- */
+:root {
+  --paper: #F4F5F7;      /* фон: холодный фарфор */
+  --surface: #FFFFFF;
+  --soft: #EBEEF3;       /* подложки секций */
+  --ink: #141A2E;        /* чернильно-синий вместо чёрного */
+  --muted: #5B6275;
+  --line: #DDE1E8;
+  --cobalt: #1F3FBF;     /* риштанский кобальт: знак, герой, скидки */
+  --cobalt-deep: #172F91;
+  --on-cobalt: #FFFFFF;
+  --link: #1F3FBF;
+  --media: #ECEEF2;
+  --scrim: rgba(20, 26, 46, .48);
+  --font-ui: "Golos Text", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Tenor Sans", "Golos Text", "Segoe UI", system-ui, sans-serif;
+  --gutter: 16px;
+  --hdr: 56px;
+  /* движение: длительности и кривые — одни на весь сайт */
+  --dur-1: 120ms;   /* нажатие */
+  --dur-2: 220ms;   /* мелкие состояния */
+  --dur-3: 380ms;   /* окна, тосты */
+  --dur-4: 560ms;   /* появление блоков, общий элемент */
+  --dur-5: 900ms;   /* заставка, герой */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in: cubic-bezier(.5, 0, .75, 0);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --shimmer: rgba(255, 255, 255, .55);
+  --shimmer-w: rgba(20, 26, 46, .05);   /* блик на белом месте под фото (карточки, ленты, плитки) */
+  color-scheme: light;
+}
+/* Тёмная тема — по системе (prefers-color-scheme). Внутри Telegram тема — как в Telegram: скрипт ставит на <html>
+   класс tg-dark или tg-light (WebApp.colorScheme). Поэтому у каждого тёмного блока ниже есть защита
+   :where(:root:not(.tg-light)) и сразу за ним копия с :where(.tg-dark) — :where() не меняет специфичность, копия стоит
+   на том же месте каскада. Меняете тёмное правило — поменяйте и копию под ним. Вне Telegram классов нет — всё как было */
+@media (prefers-color-scheme: dark) {
+  :root:not(.tg-light) {
+    --paper: #0D1120;
+    --surface: #151A2B;
+    --soft: #121729;
+    --ink: #E8EAF0;
+    --muted: #9AA1B2;
+    --line: #262D45;
+    --cobalt: #3F5FE6;
+    --cobalt-deep: #2A45B8;
+    --on-cobalt: #FFFFFF;
+    --link: #9DB0FF;
+    --media: #1B2134;
+    --scrim: rgba(0, 0, 0, .62);
+    --shimmer: rgba(255, 255, 255, .06);
+    --shimmer-w: rgba(255, 255, 255, .06);
+    color-scheme: dark;
+  }
+}
+:root.tg-dark {
+  --paper: #0D1120;
+  --surface: #151A2B;
+  --soft: #121729;
+  --ink: #E8EAF0;
+  --muted: #9AA1B2;
+  --line: #262D45;
+  --cobalt: #3F5FE6;
+  --cobalt-deep: #2A45B8;
+  --on-cobalt: #FFFFFF;
+  --link: #9DB0FF;
+  --media: #1B2134;
+  --scrim: rgba(0, 0, 0, .62);
+  --shimmer: rgba(255, 255, 255, .06);
+  --shimmer-w: rgba(255, 255, 255, .06);
+  color-scheme: dark;
+}
+@media (min-width: 900px) { :root { --gutter: 32px; --hdr: 64px; } }
+
+/* ---------- база ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--hdr) + 8px); }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 15px/1.5 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+@media (max-width: 899.98px) { body { font-size: 16px; } }     /* телефон: базовый текст крупнее (покупатели 30–50 лет) */
+body.lock, html.pvopen, html.pvopen body { overflow: hidden; }
+a { color: var(--link); }
+button, input, select { font: inherit; color: inherit; }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 102; background: var(--ink); color: var(--paper); padding: 10px 14px; border-radius: 6px; text-decoration: none; }
+.skip:focus { top: 8px; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter); }
+[hidden] { display: none !important; }
+.h-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+
+/* ---------- знак ---------- */
+.mark { flex: none; color: var(--cobalt); }
+.mark-svg { display: block; width: 32px; height: 32px; }
+.mark-svg svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; min-width: 0; }
+/* название строчными (ipakly): своя разрядка шрифта, чуть крупнее прописных — по высоте строчных */
+.wordmark { font: 400 26px/1 var(--font-display); letter-spacing: .02em; white-space: nowrap; padding-bottom: .08em; }
+.logo .tag { display: none; padding-left: 14px; margin-left: 4px; border-left: 1px solid var(--line); font-size: 12px; line-height: 1.25; color: var(--muted); max-width: 22ch; }
+@media (min-width: 900px) { .wordmark { font-size: 29px; } }
+/* слогана в шапке нет ни на какой ширине: вместе с девятью пунктами меню и поиском ему не хватает места даже в
+   ширине 1440 px (.wrap), и он наезжал на меню; слоган остаётся в подвале, в меню телефона и в заголовке окна.
+   Знак не сжимается (flex: none) — пункты меню никогда не накладываются на него */
+.site-header .logo { flex: none; }
+.site-header .logo .tag { display: none; }
+
+/* ---------- полоса объявления и шапка ---------- */
+.announce { background: var(--cobalt); color: var(--on-cobalt); font-size: 13px; line-height: 1.35; text-align: center; padding: 8px var(--gutter); }
+.site-header {
+  position: sticky; top: 0; z-index: 25; height: var(--hdr);
+  background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.hdr { height: 100%; display: flex; align-items: center; gap: 8px; }
+.hdr .logo { margin-right: auto; }
+.mainnav { display: none; }
+.mainnav a { position: relative; display: inline-flex; align-items: center; height: 100%; padding: 0; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.mainnav a:hover { color: var(--cobalt); }
+/* подчёркивание активного пункта лежит точно на нижней линии шапки (пункт — во всю высоту шапки) */
+.mainnav a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--cobalt); }
+.mainnav a.sale { color: var(--cobalt); }
+.hsearch { display: none; position: relative; }
+.hsearch { width: 220px; flex: 0 1 auto; min-width: 150px; }   /* поиск уступает место меню, а не наоборот */
+.hsearch input { width: 100%; height: 38px; padding: 0 12px 0 36px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; }
+.hsearch input::placeholder { color: var(--muted); }
+.hsearch > svg { position: absolute; left: 12px; top: 50%; margin-top: -8px; color: var(--muted); pointer-events: none; }
+/* «Написать» — только при настоящем контакте; на ширине < 430 px — значок без подписи (см. ниже), значок поиска виден всегда */
+.hdr-contact { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 999px; background: var(--cobalt); color: var(--on-cobalt); text-decoration: none; font-size: 14px; font-weight: 600; flex: none; }
+.hdr-contact:hover { background: var(--cobalt-deep); }
+/* «Позвонить» в шапке — только на компьютере и только если в content.json задан contacts.phone (на телефоне — в меню) */
+.hdr-call { display: none; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; flex: none; }
+.hdr-call:hover { border-color: var(--ink); }
+@media (min-width: 900px) {
+  .hdr-call { display: inline-flex; }
+  .burger, .search-toggle { display: none !important; }
+  .hdr { gap: 28px; }
+  .mainnav { display: flex; align-self: stretch; gap: 24px; }
+  .hdr .logo { margin-right: 0; }
+  .hsearch { display: block; margin-left: auto; }
+  .hdr-contact { padding: 0 16px; gap: 8px; }
+}
+@media (min-width: 900px) and (max-width: 1359.98px) { .mainnav a.opt { display: none; } }
+@media (min-width: 900px) and (max-width: 1099.98px) { .hsearch { width: 170px; } }
+.msearch { position: absolute; left: 0; right: 0; top: 100%; padding: 10px var(--gutter); background: var(--paper); border-bottom: 1px solid var(--line); }
+.msearch form { display: flex; gap: 8px; }
+.msearch input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 16px; }
+.msearch form { position: relative; }
+@media (min-width: 1100px) { .hsearch { width: 270px; } }
+@media (min-width: 1360px) { .hsearch { width: 330px; } }
+/* подсказки под полем поиска: бренды, категории, «бренд · категория», последние запросы; строки 44 px */
+.sugg {
+  position: absolute; z-index: 40; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 18px 40px -20px rgba(20, 26, 46, .5); max-height: min(70vh, 430px); overflow-y: auto; overscroll-behavior: contain;
+}
+.hsearch .sugg { left: auto; width: max(100%, 340px); }
+.sugg li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 15px; line-height: 1.25; color: var(--ink); }
+.sugg li[aria-selected="true"] { background: var(--soft); }
+@media (hover: hover) { .sugg li:hover { background: var(--soft); } }
+.sugg .s-ic { flex: none; width: 20px; display: grid; place-items: center; color: var(--muted); }
+.sugg .s-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sugg .s-t small { margin-left: 6px; font-size: 13px; color: var(--muted); }
+.sugg .s-n { flex: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mo .sugg { animation: sugg-in var(--dur-2) var(--ease-out); }
+@keyframes sugg-in { from { opacity: 0; transform: translateY(-4px); } }
+.demo { flex: none; font-size: 11px; font-weight: 500; line-height: 1; padding: 5px 8px; border-radius: 999px; border: 1px dashed var(--cobalt); color: var(--link); }
+
+/* ---------- меню на телефоне ---------- */
+.drawer { position: fixed; inset: 0; z-index: 50; }
+.drawer-scrim { position: absolute; inset: 0; background: var(--scrim); animation: pv-fade .2s ease; }
+.drawer-panel {
+  position: absolute; left: 0; top: 0; bottom: 0; width: min(340px, 88vw); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--paper); box-shadow: 8px 0 32px rgba(0, 0, 0, .2); animation: dr-in .24s cubic-bezier(.2, .7, .2, 1);
+  display: flex; flex-direction: column;
+}
+@keyframes dr-in { from { transform: translateX(-100%); } }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 8px 10px var(--gutter); border-bottom: 1px solid var(--line); }
+.drawer-body { padding: 8px var(--gutter) 24px; }
+.drawer h3 { margin: 20px 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.drawer ul { list-style: none; margin: 0; padding: 0; }
+.drawer li a { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; color: var(--ink); text-decoration: none; font-size: 16px; border-bottom: 1px solid var(--line); }
+.drawer li a .n { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.drawer .btn { width: 100%; margin-top: 20px; }
+/* поиск в меню (на узком экране значка поиска в шапке нет) */
+.dsearch { display: flex; gap: 8px; margin: 14px 0 4px; }
+.dsearch input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 16px; }
+.dsearch input::placeholder { color: var(--muted); }
+.drawer .dsearch .btn { width: auto; margin: 0; flex: none; }
+.dsearch { position: relative; flex-wrap: wrap; }
+.dsearch .sugg { position: static; flex-basis: 100%; margin-top: 2px; box-shadow: none; max-height: none; }
+
+/* ---------- общие элементы ---------- */
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none; border-radius: 8px; cursor: pointer; color: var(--ink); flex: none; }
+.icon-btn:hover { background: var(--media); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 10px 18px; border-radius: 8px;
+  font-size: 14px; font-weight: 600; line-height: 1.2; cursor: pointer; text-decoration: none; text-align: center;
+  border: 1px solid var(--ink); background: var(--ink); color: var(--paper);
+}
+.btn:hover { background: var(--cobalt); border-color: var(--cobalt); color: var(--on-cobalt); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.ghost:hover:not(:disabled) { border-color: var(--ink); background: transparent; color: var(--ink); }
+.btn.lg { min-height: 50px; padding: 12px 24px; font-size: 15px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.linkbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; white-space: nowrap; flex: none; border: 0; background: none; padding: 4px 0; color: var(--link); font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.crumbs { margin: 0; padding: 18px 0 0; font-size: 13px; color: var(--muted); }
+.crumbs a { color: var(--muted); text-decoration: none; }
+.crumbs a:hover { color: var(--ink); text-decoration: underline; }
+.crumbs span[aria-hidden] { margin: 0 6px; opacity: .6; }
+.admin-note { margin: 0; padding: 10px var(--gutter); background: #FFF4CC; color: #4A3B00; font-size: 13px; text-align: center; }
+.admin-note code { font-size: 12px; }
+

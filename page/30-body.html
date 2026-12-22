@@ -1,0 +1,341 @@
+</head>
+<body class="loading">
+<!-- заставка (первый визит с устройства) и линия загрузки (повторный, ссылка на товар) — режим выбирает скрипт в <head> -->
+<div class="pl" id="pl">
+  <div class="pl-in">
+    <div class="pl-lock">
+      <span class="pl-rot" id="plMark" aria-hidden="true"></span>
+      <div class="pl-word" id="plWord" aria-hidden="true"></div>
+    </div>
+    <div class="pl-foot">
+      <div class="pl-bar" aria-hidden="true"><i id="plBar"></i></div>
+      <p class="pl-status"><span role="status" aria-live="polite" id="plStatus">Загружаем каталог…</span><span class="pl-pct" id="plPct" aria-hidden="true">0%</span></p>
+    </div>
+  </div>
+</div>
+<div class="pl-line" id="plLine"><i></i><span class="sr" role="status" aria-live="polite" id="plLineStatus">Загружаем каталог…</span></div>
+<a class="skip" href="#main">Перейти к содержимому</a>
+<p class="admin-note" id="adminNote" hidden></p>
+<div class="announce" id="announce" hidden></div>
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap hdr">
+    <button class="icon-btn burger" type="button" id="menuBtn" aria-label="Меню" aria-controls="drawer" aria-expanded="false">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6.5h16M3 11h16M3 15.5h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
+    <a class="logo" href="#/" data-logo aria-label="На главную"></a>
+    <span class="demo" id="demoBadge" title="Настоящих товаров ещё нет — показаны примеры" hidden>демо</span>
+    <nav class="mainnav" id="mainNav" aria-label="Разделы">
+      <a href="#/it" data-nav="it">Италия</a>
+      <a href="#/tr" data-nav="tr">Турция</a>
+      <a href="#/catalog" data-nav="catalog">Каталог</a>
+      <a href="#/catalog?sort=new" data-nav="new" class="opt">Новинки</a>
+      <a href="#/brands" data-nav="brands">Бренды</a>
+      <a href="#/catalog?type=обувь" data-nav="type:обувь" class="opt">Обувь</a>
+      <a href="#/catalog?type=аксессуары" data-nav="type:аксессуары" class="opt">Аксессуары</a>
+      <a href="#/catalog?disc=50" data-nav="sale" class="sale">Скидки от 50%</a>
+      <a href="#/" data-goto="steps" aria-controls="steps">Как заказать</a>
+    </nav>
+    <form class="hsearch" id="hSearch" role="search">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input type="search" id="hq" placeholder="Например: Boss, кроссовки, белая рубашка" aria-label="Поиск по каталогу" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" data-sugg>
+    </form>
+    <button class="icon-btn search-toggle" type="button" id="searchToggle" aria-label="Поиск" aria-controls="mSearch" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+    <a class="icon-btn cart-btn" id="cartBtn" href="#/cart" aria-label="Корзина">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a1.6 1.6 0 0 1-1.6 1.4H7.8a1.6 1.6 0 0 1-1.6-1.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span class="cart-n" id="cartN" aria-hidden="true" hidden>0</span>
+    </a>
+    <a class="hdr-contact" id="hdrContact" href="#/contacts" target="_blank" rel="noopener noreferrer" aria-label="Написать нам">
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M17.6 3.2L2.9 8.9c-.8.3-.8 1.4 0 1.7l3.6 1.3 1.4 4.4c.2.7 1.1.9 1.6.4l2-1.9 3.7 2.7c.6.4 1.4.1 1.6-.6l2.4-12.3c.2-.9-.7-1.6-1.6-1.4zM8 11.7l7.3-5.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      <span>Написать</span>
+    </a>
+    <a class="hdr-call" id="hdrCall" href="#/contacts" hidden>
+      <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.6 2.8l2 3.6c.3.5.2 1.1-.2 1.5l-1.3 1.2c.9 1.9 2.4 3.4 4.3 4.3l1.2-1.3c.4-.4 1-.5 1.5-.2l3.6 2c.5.3.7.9.5 1.4l-.7 1.8c-.3.7-1 1.1-1.8 1C9.3 17.6 2.4 10.7 1.9 4.4c-.1-.8.3-1.5 1-1.8l1.8-.7c.6-.2 1.2 0 1.5.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      <span>Позвонить</span>
+    </a>
+  </div>
+  <div class="msearch" id="mSearch" hidden>
+    <form id="mSearchForm" role="search">
+      <input type="search" id="mq" placeholder="Например: Boss, кроссовки, белая рубашка" aria-label="Поиск по каталогу" autocomplete="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" data-sugg>
+      <button class="btn" type="submit">Найти</button>
+    </form>
+  </div>
+</header>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-scrim" data-dclose></div>
+  <nav class="drawer-panel" id="drawerPanel" aria-label="Меню" tabindex="-1">
+    <div class="drawer-head">
+      <a class="logo" href="#/" data-logo aria-label="На главную"></a>
+      <button class="icon-btn" type="button" data-dclose aria-label="Закрыть меню">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </nav>
+</div>
+
+<main id="main" tabindex="-1">
+  <!-- главная -->
+  <div class="view" id="viewHome">
+    <!-- вход: Италия / Турция. Кнопки — ссылки, работают до загрузки каталога; фото и бренды дорисует renderEntry -->
+    <section class="entry pre" id="hero" aria-label="Италия или Турция">
+      <div class="ent ent-it" id="entIT" data-href="#/it">
+        <div class="ent-kb" aria-hidden="true"><span class="fr sk"></span><span class="fr sk"></span><span class="fr sk"></span></div>
+        <div class="ent-veil" aria-hidden="true"></div>
+        <div class="ent-copy">
+          <a class="ent-title" href="#/it">Италия</a>
+          <p class="ent-sub" data-sub>Оригиналы итальянских домов со скидками</p>
+          <div class="ent-cta">
+            <a class="btn" href="#/it?for=men" data-g="men">Мужское</a>
+            <a class="btn ghost" href="#/it?for=women" data-g="women">Женское</a>
+          </div>
+          <div class="ent-mq" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="ent ent-tr" id="entTR" data-href="#/tr">
+        <div class="ent-kb" aria-hidden="true"><span class="fr sk"></span><span class="fr sk"></span><span class="fr sk"></span></div>
+        <div class="ent-veil" aria-hidden="true"></div>
+        <div class="ent-copy">
+          <a class="ent-title" href="#/tr">Турция</a>
+          <p class="ent-sub" data-sub>Турецкие бренды по доступным ценам</p>
+          <div class="ent-cta">
+            <a class="btn" href="#/tr?for=men" data-g="men">Мужское</a>
+            <a class="btn ghost" href="#/tr?for=women" data-g="women">Женское</a>
+          </div>
+          <div class="ent-mq" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- «Новинки» — полоса сразу после входа (newHtml); до загрузки каталога — заглушка ленты -->
+    <div id="railsTop">
+      <section class="sec rv"><div class="wrap"><div class="sec-head"><h2>Новинки</h2></div>
+        <div class="rail" aria-hidden="true">
+          <div class="mcard sk"><div class="media"></div><i></i><i></i></div><div class="mcard sk"><div class="media"></div><i></i><i></i></div>
+          <div class="mcard sk"><div class="media"></div><i></i><i></i></div><div class="mcard sk"><div class="media"></div><i></i><i></i></div>
+          <div class="mcard sk"><div class="media"></div><i></i><i></i></div><div class="mcard sk"><div class="media"></div><i></i><i></i></div>
+        </div></div></section>
+    </div>
+
+    <!-- сезон (вкладки Осень / Зима / Весна / Лето) — renderSeason -->
+    <div id="seasonHome"></div>
+
+    <section class="sec rv" aria-labelledby="brandsTitle">
+      <div class="wrap">
+        <div class="sec-head"><h2 id="brandsTitle">Бренды</h2><div class="sec-tools"><a href="#/brands" id="allBrandsLink">Все бренды</a></div></div>
+        <div class="bgrid sk" id="brandGrid" aria-busy="true">
+          <a aria-hidden="true" tabindex="-1"></a><a aria-hidden="true" tabindex="-1"></a><a aria-hidden="true" tabindex="-1"></a><a aria-hidden="true" tabindex="-1"></a>
+        </div>
+      </div>
+    </section>
+
+    <div id="railsMore"></div>
+
+    <section class="trust rv" id="trust" aria-labelledby="trustTitle">
+      <div class="wrap">
+        <div class="sec-head"><h2 id="trustTitle">Почему нам доверяют</h2></div>
+        <ul class="trust-grid" id="trustGrid"></ul>
+      </div>
+    </section>
+
+    <section class="how" id="steps" aria-labelledby="stepsTitle">
+      <div class="wrap how-wrap">
+        <div class="how-head">
+          <p class="how-eyebrow">Как мы работаем</p>
+          <h2 id="stepsTitle" tabindex="-1">От корзины до&nbsp;Ташкента — четыре шага</h2>
+          <p class="how-sub" id="stepsSub"></p>
+        </div>
+        <div class="how-track">
+          <svg class="how-thread" viewBox="0 0 24 1000" preserveAspectRatio="none" aria-hidden="true">
+            <path class="t-base" d="M12 0 C 8 125, 16 250, 12 375 S 8 625, 12 750 S 16 875, 12 1000"/>
+            <path class="t-draw" id="howDraw" pathLength="1" d="M12 0 C 8 125, 16 250, 12 375 S 8 625, 12 750 S 16 875, 12 1000"/>
+          </svg>
+          <ol class="how-list" id="stepsList"></ol>
+        </div>
+        <div class="how-cta">
+          <div class="how-cta-text">
+            <h3>Остались вопросы?</h3>
+            <p>Напишите нам в&nbsp;Telegram — ответим на&nbsp;всё.</p>
+          </div>
+          <a class="btn lg how-tg mag" id="stepsCta" href="#/contacts" target="_blank" rel="noopener noreferrer"><span class="how-ping" aria-hidden="true"></span>Написать в Telegram</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- коллекции #/it и #/tr (renderCollection) -->
+  <div class="view coll" id="viewColl" hidden></div>
+
+  <!-- каталог -->
+  <div class="view" id="viewCatalog" hidden>
+    <div class="wrap cat-head">
+      <nav class="crumbs" aria-label="Вы здесь"><a href="#/">Главная</a><span aria-hidden="true">/</span><span id="crumbCat">Каталог</span></nav>
+      <h1 id="catTitle">Каталог</h1>
+      <p class="meta" id="metaLine">Загружаем товары…</p>
+      <div id="adminHead" hidden></div>
+    </div>
+
+    <div class="wrap layout">
+      <aside class="filters" id="filters" aria-labelledby="sheetTitle">
+        <div class="sheet-head">
+          <h2 id="sheetTitle">Фильтры</h2>
+          <button class="icon-btn" type="button" id="closeFilters" aria-label="Закрыть фильтры">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <!-- поиск — в шапке (и в меню на телефоне); «Для кого» и «Категория» на телефоне переезжают над сеткой (#quick, placeQuick) -->
+        <div class="sheet-body">
+          <fieldset class="group" id="gBrand">
+            <legend>Бренд</legend>
+            <input class="search brand-q" id="brandQ" type="search" placeholder="Найти бренд" autocomplete="off" spellcheck="false" aria-label="Найти бренд" hidden>
+            <div class="chips" id="fBrand"></div>
+            <p class="hint" id="brandNone" hidden>Такого бренда нет в каталоге</p>
+            <button type="button" class="more-link" id="brandMore" aria-controls="fBrand" aria-expanded="false" hidden></button>
+          </fieldset>
+          <fieldset class="group" id="gType"><legend>Категория</legend><div class="chips" id="fType"></div></fieldset>
+          <fieldset class="group" id="gGender"><legend>Для кого</legend><div class="seg" id="fGender"></div></fieldset>
+          <fieldset class="group" id="gOrigin"><legend>Откуда</legend><div class="seg" id="fOrigin"></div></fieldset>
+          <fieldset class="group" id="gSize">
+            <legend>Размер</legend>
+            <div class="chips sizes" id="fSize"></div>
+            <p class="hint size-hint" id="sizeHint" hidden>Выберите категорию — покажем размеры</p>
+            <button type="button" class="more-link" id="sizeMore" aria-controls="fSize" aria-expanded="false" hidden></button>
+          </fieldset>
+          <fieldset class="group" id="gColor" hidden>
+            <legend>Цвет</legend>
+            <div class="swatches" id="fColor"></div>
+          </fieldset>
+          <fieldset class="group">
+            <legend>Цена, сум</legend>
+            <div class="range">
+              <label class="field"><span>от</span><input id="pmin" type="text" inputmode="numeric" autocomplete="off" aria-label="Цена от, сум"></label>
+              <label class="field"><span>до</span><input id="pmax" type="text" inputmode="numeric" autocomplete="off" aria-label="Цена до, сум"></label>
+            </div>
+          </fieldset>
+          <div class="group">
+            <label class="group-label" for="disc">Скидка</label>
+            <span class="select">
+              <select id="disc">
+                <option value="0">Любая</option>
+                <option value="30">от 30%</option>
+                <option value="40">от 40%</option>
+                <option value="50">от 50%</option>
+                <option value="60">от 60%</option>
+                <option value="70">от 70%</option>
+              </select>
+            </span>
+          </div>
+          <button type="button" class="reset-side" id="resetSide">Сбросить фильтры</button>
+        </div>
+        <div class="sheet-foot">
+          <button type="button" class="btn ghost" id="resetSheet">Сбросить</button>
+          <button type="button" class="btn" id="applySheet">Показать</button>
+        </div>
+      </aside>
+
+      <div class="results">
+        <div class="toolbar" id="toolbar">
+          <button type="button" class="filters-btn" id="openFilters" aria-controls="filters" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M4.5 8h7M7 12h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            Фильтры <span class="dot" id="activeCount" hidden></span>
+          </button>
+          <p class="count" id="resultCount" aria-live="polite"></p>
+          <label class="select"><span class="sr">Сортировка</span>
+            <select id="sort"></select>
+          </label>
+        </div>
+        <div class="quick" id="quick"></div>
+        <div class="pills" id="pills" aria-label="Выбранные фильтры"></div>
+        <div class="snote" id="searchNote" role="status" hidden></div>
+        <h2 class="sr">Товары</h2>
+        <div class="grid" id="grid" tabindex="-1" aria-busy="true">
+          <div class="card sk" aria-hidden="true"><div class="media"></div><i></i><i></i><i></i></div>
+          <div class="card sk" aria-hidden="true"><div class="media"></div><i></i><i></i><i></i></div>
+          <div class="card sk" aria-hidden="true"><div class="media"></div><i></i><i></i><i></i></div>
+          <div class="card sk" aria-hidden="true"><div class="media"></div><i></i><i></i><i></i></div>
+          <div class="card sk" aria-hidden="true"><div class="media"></div><i></i><i></i><i></i></div>
+          <div class="card sk" aria-hidden="true"><div class="media"></div><i></i><i></i><i></i></div>
+        </div>
+        <div class="empty" id="empty" hidden></div>
+        <p class="load-note" id="loadNote" hidden></p>
+        <div class="more" id="more" hidden>
+          <p id="progress"></p>
+          <button type="button" class="btn ghost" id="moreBtn">Показать ещё</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- бренды и информационные страницы -->
+  <div class="view" id="viewPage" hidden></div>
+</main>
+
+<footer class="site-foot" id="siteFoot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="#/" data-logo data-tag aria-label="На главную"></a>
+      <p id="footAbout"></p>
+    </div>
+    <nav aria-labelledby="fCat"><h3 id="fCat">Каталог</h3><ul id="footCats">
+      <li><a href="#/it">Италия</a></li><li><a href="#/tr">Турция</a></li><li><a href="#/catalog?sort=new">Новинки</a></li><li><a href="#/catalog">Весь каталог</a></li><li><a href="#/brands">Бренды</a></li><li><a href="#/catalog?disc=50">Скидки от 50%</a></li>
+    </ul></nav>
+    <nav aria-labelledby="fBuy"><h3 id="fBuy">Покупателям</h3><ul>
+      <li><a href="#/delivery">Доставка</a></li><li><a href="#/payment">Оплата</a></li>
+      <li><a href="#/faq">Вопросы и ответы</a></li><li><a href="#/about">О нас</a></li>
+    </ul></nav>
+    <div><h3>Контакты</h3><ul id="footContacts"><li><a href="#/contacts">Все контакты</a></li></ul></div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span id="footCopy"></span>
+    <span>Цены в сумах, доставка до Ташкента включена. Предоплата 50%, остаток при получении.</span>
+    <span id="footUpdated"></span>
+    <span class="foot-legal">Все товары оригинальные. Бренды и логотипы принадлежат их владельцам.</span>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="pv" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvTitle" hidden>
+  <div class="pv-scrim" data-close></div>
+  <div class="pv-box" id="pvBox" tabindex="-1">
+    <button type="button" class="icon-btn pv-close" id="pvClose" aria-label="Закрыть">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <div class="pv-gallery">
+      <div class="pv-stage" id="pvStage" role="region" aria-roledescription="галерея" aria-label="Фотографии товара">
+        <div class="pv-track" id="pvTrack"></div>
+        <button type="button" class="pv-nav prev" id="pvPrev" aria-label="Предыдущее фото">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3.5L5.5 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="pv-nav next" id="pvNext" aria-label="Следующее фото">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3.5L12.5 9 7 14.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="icon-btn pv-unfull" id="pvUnfull" aria-label="Выйти из полноэкранного просмотра">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="icon-btn pv-expand" id="pvExpand" aria-label="Во весь экран">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 7V3h4M15 7V3h-4M3 11v4h4M15 11v4h-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="pv-counter" id="pvCounter" aria-live="polite"></span>
+        <span class="pv-dots" id="pvDots" aria-hidden="true"></span>
+        <span id="pvBadge"></span>
+      </div>
+      <div class="pv-thumbs" id="pvThumbs"></div>
+    </div>
+    <div class="pv-info" id="pvInfo"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><div class="wrap"><p>Для каталога нужен включённый JavaScript.</p></div></noscript>
+
+<!-- тексты продавца: content.js (из content.json, см. content.py). Нет файла — берутся тексты по умолчанию -->
+<script src="content.js"></script>
+<!-- данные: products.js (и products.json) лежат рядом с этим файлом -->
+<!-- режим ?admin=1: модуль site/admin/admin.js и закрытые файлы подключаются из скрипта ниже только в этом режиме; site/admin/ не публикуется -->
+<!-- products.js подключается из скрипта ниже асинхронно: файл большой, страница с заглушками рисуется сразу -->
+<script>
+(function () {
+  "use strict";
+

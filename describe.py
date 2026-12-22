@@ -36,7 +36,7 @@ _FOLD = str.maketrans({
 
 def fold(s) -> str:
     """«Kısa Kol» / «KISA KOL» / «Maniche corte» -> «kisa kol» / «maniche corte»: нижний регистр без диакритики."""
-    s = str(s or "").replace("İ", "i").replace("I", "i").lower().translate(_FOLD)
+    s = str(s or "").replace("İ", "i").replace("I", "i").lower().replace("\u0307", "").translate(_FOLD)
     return re.sub(r"\s+", " ", s).strip(" .,;:")
 
 
@@ -132,6 +132,10 @@ COLORS = _fk({
     "Black": "чёрный", "White": "белый", "Navy": "тёмно-синий", "Grey": "серый", "Gray": "серый",
     "Blue": "синий", "Brown": "коричневый", "Green": "зелёный", "Red": "красный", "Beige": "бежевый",
     "Cream": "кремовый", "Multicolor": "разноцветный", "Gold": "золотистый", "Silver": "серебристый",
+    "Royal": "ярко-синий", "Gül Kurusu": "пыльно-розовый", "Safran": "шафрановый", "Limon": "лимонный",
+    "Menekşe": "фиалковый", "Platin": "платиновый", "Fıstık": "фисташковый", "Kobalt": "кобальтовый",
+    "Bakır": "медный", "Siyah Beyaz": "чёрно-белый", "Yavruağzı": "лососевый", "Rose": "розовый",
+    "Şeftali": "персиковый", "Karışık, Çok Renkli": "разноцветный",
 })
 # Несклоняемые / особые формы для фразы «…цвета»: «цвета хаки», «цвета фуксии».
 COLOR_GEN = {"хаки": "цвета хаки", "кэмел": "цвета кэмел", "индиго": "цвета индиго", "фуксия": "цвета фуксии"}
@@ -211,7 +215,9 @@ COLOR_GROUP_OF = {
     "охристый": "жёлтый/оранжевый", "абрикосовый": "жёлтый/оранжевый", "золотистый": "жёлтый/оранжевый",
     "золотой": "жёлтый/оранжевый", "рыжий": "жёлтый/оранжевый",
     "фиолетовый": "фиолетовый", "сиреневый": "фиолетовый", "лиловый": "фиолетовый", "сливовый": "фиолетовый",
-    "пурпурный": "фиолетовый",
+    "пурпурный": "фиолетовый", "фиалковый": "фиолетовый", "шафрановый": "жёлтый/оранжевый",
+    "лимонный": "жёлтый/оранжевый", "персиковый": "розовый", "кобальтовый": "синий", "медный": "коричневый",
+    "платиновый": "серый",
     "разноцветный": "разноцветный",
 }
 
@@ -343,9 +349,16 @@ FIBRES = _fk({
     "Materia plastica": ("пластик", "пластика"),
     "Imitazione pelle naturale": ("искусственная кожа", "искусственной кожи"),
     "Imitazione pelle": ("искусственная кожа", "искусственной кожи"),
+    "Vera pelle": ("натуральная кожа", "натуральной кожи"),
+    "Bamboo": ("бамбуковое волокно", "бамбукового волокна"),
+    "Bambudan Üretilmiş Viskoz": ("вискоза из бамбука", "вискозы из бамбука"),
+    "Acciaio inossidabile": ("нержавеющая сталь", "нержавеющей стали"), "Pirinç": ("латунь", "латуни"),
+    "Polyamid": ("полиамид", "полиамида"), "Polivinil Klorür": ("ПВХ", "ПВХ"), "Kupro": ("купро", "купро"),
+    "Saf Yün": ("натуральная шерсть", "натуральной шерсти"), "Mikrofiber": ("микрофибра", "микрофибры"),
+    "Elasten": ("эластан", "эластана"), "Kaz Tüyü": ("гусиный пух", "гусиного пуха"),
 })
 # Не волокна — «состав» с такими значениями просто не показываем (и не считаем непереведённым).
-NOT_FIBRES = {fold(x) for x in ("Belirtilmemiş", "Triko", "Kumaş", "Örgü", "Dokuma", "Diğer", "Karışık")}
+NOT_FIBRES = {fold(x) for x in ("Belirtilmemiş", "Triko", "Kumaş", "Örgü", "Dokuma", "Diğer", "Karışık", "Çok Karışımlı")}
 _SUPER_RE = re.compile(r"super (\d+) ?'?s (lana|wool|yun)")
 
 
@@ -388,7 +401,7 @@ def parse_composition(raw) -> list[tuple[str | None, str, str]] | None:
             out.append((pct, *f))
             continue
         # «Pamuk - Elastan», «Pamuk Keten», «Poliviskon Elestan» — смесь без долей
-        pieces = [x for x in re.split(r"\s+-\s+|\s+ve\s+|\s+e\s+|\s+", name) if x] if pct is None else []
+        pieces = [x for x in re.split(r"\s*-\s*|\s+ve\s+|\s+e\s+|\s+", name) if x] if pct is None else []
         if len(pieces) > 1 and all(_fibre(x) for x in pieces):
             out += [(None, *_fibre(x)) for x in pieces]
             continue
@@ -1063,6 +1076,86 @@ TOPIC_VALUES = {t: _fk(d) for t, d in {
                    "Asimetrik": "Асимметричный крой", "Uzun": None},
 }.items()}
 
+# Дополнение 12.2026: самые частые значения, которые раньше молча пропускались (python run.py печатает остаток).
+# Только однозначные переводы; None — «знаем, но покупателю это ничего не говорит».
+TOPIC_KEYS.update(_fk({
+    "Materiale della soletta": "insole", "Informazioni aggiuntive": "extra", "Tipo di fodera": "lining",
+    "Caratteristiche della suola esterna": "sole", "Paça Boyu": "leg",
+}))
+_MORE_VALUES = {
+    "insole": {"Vera pelle": "Кожаная стелька", "Materiale tessile": "Текстильная стелька",
+               "Similpelle": "Стелька из искусственной кожи", "Pelliccia sintetica": "Утеплённая стелька",
+               "Pile": "Флисовая стелька", "Materia plastica": None},
+    "extra": {"Tracolla amovibile": "Съёмный плечевой ремень", "Lacci in tessuto": "Текстильные шнурки",
+              "Gambale con pannello elasticizzato laterale": "Эластичные вставки по бокам",
+              "Catenella removìbile": "Съёмная цепочка", "Manico amovibile": "Съёмная ручка",
+              "Tracolla amovibile, Manico amovibile": "Съёмные ремень и ручка", "Scomparto amovibile": "Съёмное отделение",
+              "Prodotto confezionato nella scatola del produttore": None, "Portafoglio nell'imballaggio originale": None},
+    "closure": {"Slip-on": "Без шнурков", "Con clip magnetica": "Магнитная застёжка",
+                "Con clip magnetica, A risvolto": "Клапан на магнитной застёжке", "A risvolto": "Закрывается клапаном",
+                "Con clip magnetica, A linguetta": "Магнитная застёжка", "Bottone a pressione": "Застёжка на кнопку",
+                "Çıtçıt": "Застёжка на кнопки", "Moschettone": "Застёжка-карабин", "Fibbia ad ardiglione": "Застёжка-пряжка",
+                "Yarım Pat Fermuar": "Короткая молния у горловины", "Cerniera, Lacci": "Молния и шнурки",
+                "Düğme + Fermuar": "Молния и пуговица", "A coulisse": "На кулиске", "Cerniera, Slip-on": "Застёжка на молнию",
+                "Cerniera bidirezionale": "Двусторонняя молния", "Full Fermuar Kapama": "Застёжка на молнию",
+                "Full Düğme Kapama": "Застёжка на пуговицы", "Cırt Bant": "На липучках", "Slip-on, Lacci": "На шнурках"},
+    "collar": {"Mono Yaka": "Лацканы с вырезом", "V - Yaka": "V-образный вырез", "Dantel Yaka": "Кружево у выреза",
+               "Askılı Yaka": "На бретелях", "Ata Yaka": "Воротник-стойка", "Derin V Yaka": "Глубокий V-образный вырез",
+               "Kapüşonsuz": None, "Normal Yaka": None, "Erkek Yaka": None},
+    "sleeve": {"Askılı": "На бретелях", "İnce Askılı": "На тонких бретелях", "Kalın Askılı": "На широких бретелях",
+               "Con bretelle": "На бретелях", "Omzu açık": "Открытые плечи", "Omuz Çantası": None,
+               "Çapraz Çanta": None, "Sırt Çantası": None, "Spor Seyahat Çantası": None, "Cüzdan": None,
+               "El Çantası": None, "Kol Çantası": None, "Katlamalı Kol": "Рукав с отворотом"},
+    "pattern": {"Monogramma": "С монограммой", "Basic, Senza print": "Однотонная расцветка", "Dokulu": "Фактурная ткань",
+                "Nakışlı / İşlemeli": "С вышивкой", "Degrade": "Плавный переход цвета", "Mikro Desenli": "Мелкий узор",
+                "Microprint": "Мелкий узор", "Strisce": "В полоску", "Leopar": "Леопардовый принт", "Saç Örgü": "Узор «косы»",
+                "Yazı Karekterli / Motto": "С надписью", "Stampa animalier - croco": "Под крокодила",
+                "Stampa animalier - serpente": "Под змею", "Bluz": None, "Lisanslı": None, "Keten": None},
+    "fabric": {"Dantel": "Кружево", "Jakar": "Жаккард", "Kapitone": "Стёганая ткань", "Modal Kumaş": "Модал",
+               "30/1 penye süprem": "Мягкий хлопковый трикотаж (пенье)", "Şifon": "Шифон", "Tüvit": "Твид",
+               "Kaşkorse": "Трикотаж в рубчик", "Kaşe": "Пальтовая ткань", "Kumaş": None, "Keten": None, "Poliamid": None,
+               "Akrilik": None, "Deri": None},
+    "sole": {"Termoplastik": "Термопластичная подошва", "Termolight": "Лёгкая термопластичная подошва",
+             "Kalın Taban": "Толстая подошва", "Neolit": "Подошва из неолита", "Vera pelle": "Кожаная подошва",
+             "Kösele": "Кожаная подошва", "Suola carrarmato": "Рельефная подошва", "Flessibile": "Гибкая подошва",
+             "Flessibile, Sportiva": "Гибкая подошва", "Flessibile, Punta rialzata": "Гибкая подошва",
+             "Flessibile, Punta rialzata, Sportiva": "Гибкая подошва", "Punta rialzata": None,
+             "Punta rialzata, Sportiva": None, "Sportiva": None},
+    "lining": {"Vera pelle": "Кожаная подкладка", "Similpelle": "Подкладка из искусственной кожи",
+               "Materiale tessile, Similpelle": "Подкладка из текстиля и искусственной кожи",
+               "Suni Deri + Tekstil": "Подкладка из текстиля и искусственной кожи",
+               "Vera pelle, Materiale tessile": "Подкладка из кожи и текстиля", "Süet": "Замшевая подкладка",
+               "Vera pelle, Similpelle": "Подкладка из натуральной и искусственной кожи", "Pile": "Флисовая подкладка",
+               "Tessuto": "Текстильная подкладка", "Cotone": "Хлопковая подкладка", "Materia plastica": None},
+    "leg": {"Boru Paça": "Прямые штанины", "Kısa Paça": "Укороченные штанины", "Kısa": "Укороченные штанины",
+            "Jogger": "Манжеты на штанинах", "Uzun": None, "Paçasız": None},
+    "heel_type": {"Suola spessa": "Толстая подошва", "Piattaforma": "На платформе", "Platform Topuklu": "На платформе",
+                  "Tacco largo": "Устойчивый каблук", "Blocchetto": "Устойчивый каблук", "İnce Topuklu": "Тонкий каблук",
+                  "Tacco kitten": "Невысокий тонкий каблук", "Dolgu Topuklu": "Танкетка", "Tacco a cono": "Конусный каблук",
+                  "Tacco a spicchio con piattaforma": "Танкетка на платформе", "Zeppa interna": "Скрытая танкетка",
+                  "Zeppa interna, Zeppa": "Скрытая танкетка"},
+    "length": {"Normal Boy": None, "Tek Ebat": None, "Orta": None, "Lunga": None, "Basen": None,
+               "Diz Üstü": "Длина выше колена", "Sopra il ginocchio": "Длина выше колена",
+               "Diz Altı": "Длина ниже колена", "Sotto al ginocchio": "Длина ниже колена", "Bilekte": "Длина до щиколотки"},
+    "rise": {"Standard": None, "Alta": "Высокая посадка", "Lastikli": "Пояс на резинке"},
+    "silhouette": {"Relaxed": "Свободный силуэт", "Loose": "Свободный силуэт", "A-line": "А-силуэт", "Straight": "Прямой силуэт",
+                   "Skinny": "Облегающий силуэт", "Crop": "Укороченная модель", "Wide Leg": "Широкие штанины",
+                   "Şişme": "Дутая модель", "Orta": None, "Kısa": None, "Şort Etek": None, "T-shirt": None, "Tunik": None,
+                   "Chino": None, "Denim": None, "Parka": None},
+    "fit": {"Fitted": None, "SLIM TAILORED": "Приталенный крой (slim fit)",
+            "New Slim": "Приталенный крой (slim fit)", "Cropped Slim": "Приталенный крой (slim fit)",
+            "Super Slim Fit": "Узкий крой (extra slim)", "Crop Top": "Укороченная модель", "Crop": "Укороченная модель",
+            "A-line": "А-силуэт", "Mom": "Свободный крой (mom fit)", "Bol": "Свободный крой", "Loose": "Свободный крой",
+            "BODY": None, "Boxer": None, "Mule": None, "Tayt": None, "Jogger": None},
+    "style": {v: None for v in ("Da sera", "Homewear", "Lounge/Home", "Business", "Da giorno, Da sera", "Gündüz / Gece",
+                                "Şık", "Trend", "İç Giyim", "Beachwear")},
+    "season": {"NOS": None, "SONB": None, "İlkbahar / Sonbahar": "Весна–осень"},
+}
+for _t, _d in _MORE_VALUES.items():
+    _have = TOPIC_VALUES.setdefault(_t, {})
+    for _k, _v in _fk(_d).items():
+        _have.setdefault(_k, _v)                  # прежние переводы не меняем
+
 # Подсказки из листовой категории YOOX («Camicie slim fit», «Felpe con cappuccio»…): (regex, тема, пункт).
 YOOX_CATEGORY_HINTS = [
     (r"regular fit", "fit", "Прямой крой (regular fit)"),
@@ -1127,7 +1220,7 @@ _YOOX_HINT_RE = [(re.compile(p), t, b) for p, t, b in YOOX_CATEGORY_HINTS]
 _TITLE_HINT_RE = [(re.compile(p), t, b) for p, t, b in TITLE_HINTS]
 # порядок пунктов в карточке
 TOPIC_ORDER = ["fit", "collar", "hood", "sleeve", "closure", "pattern", "fabric", "pocket", "rise", "leg",
-               "length", "toe", "heel_type", "heel", "sole", "lining", "detail", "silhouette", "style", "season"]
+               "length", "toe", "heel_type", "heel", "sole", "lining", "insole", "extra", "detail", "silhouette", "style", "season"]
 MAX_DETAILS = 8
 
 
@@ -1214,6 +1307,12 @@ def details_topics(p: dict) -> dict[str, list[str]]:
     # «С капюшоном» из воротника и из отдельного свойства — один пункт
     if "hood" in by_topic and "С капюшоном" in by_topic.get("collar", []):
         by_topic["collar"].remove("С капюшоном")
+    # силуэт повторяет крой («Свободный крой» + «Свободный силуэт») — хватает кроя
+    if by_topic.get("fit"):
+        by_topic["silhouette"] = [x for x in by_topic.get("silhouette", []) if not x.endswith("силуэт")]
+    # магазин указал два разных кроя сразу — не угадываем, оставляем первый
+    if len(by_topic.get("fit", [])) > 1:
+        by_topic["fit"] = by_topic["fit"][:1]
     return by_topic
 
 

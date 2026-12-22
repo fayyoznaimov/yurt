@@ -1,0 +1,283 @@
+/* ---------- «богаче»: путь покупки, пустые состояния, свет и глубина (без тяжёлых эффектов) ---------- */
+body { background: radial-gradient(1100px 480px at 88% -160px, color-mix(in srgb, var(--cobalt) 7%, transparent), transparent 70%) no-repeat, var(--paper); }
+.btn { transition: transform var(--dur-1) var(--ease-out), background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), box-shadow var(--dur-3) var(--ease-out); }
+@media (hover: hover) { .btn:not(.ghost):not(:disabled):hover { box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--cobalt) 70%, transparent); } }
+.shop-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 16px 0 0; padding: 0; font-size: 13px; color: var(--muted); }
+.shop-steps li { display: inline-flex; align-items: center; gap: 8px; }
+.shop-steps li span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); font-size: 11px; font-weight: 600; background: var(--surface); }
+.shop-steps li.on { color: var(--ink); font-weight: 600; }
+.shop-steps li.on span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.shop-steps li.past span { background: var(--cobalt); border-color: var(--cobalt); color: var(--on-cobalt); }
+.shop-steps li + li::before { content: ""; width: 18px; height: 1px; background: var(--line); margin-right: 4px; }
+@media (max-width: 479.98px) { .shop-steps { gap: 6px 12px; font-size: 12px; } .shop-steps li + li::before { display: none; } }
+.sum-box { background: linear-gradient(180deg, var(--surface), var(--soft)); box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 18px 40px -28px rgba(20, 26, 46, .35); }
+@media (prefers-color-scheme: dark) { :where(:root:not(.tg-light)) .sum-box { box-shadow: 0 18px 40px -28px rgba(0, 0, 0, .7); } }
+:where(.tg-dark) .sum-box { box-shadow: 0 18px 40px -28px rgba(0, 0, 0, .7); }
+.sum-row.total span:last-child { font-family: var(--font-display); font-weight: 400; font-size: 24px; letter-spacing: -0.01em; }
+.cart-line .media { box-shadow: 0 10px 22px -18px rgba(20, 26, 46, .6); }
+.empty-state { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 56px 0 72px; max-width: 520px; margin: 0 auto; }
+.empty-state .es-art { width: 120px; height: 120px; color: var(--cobalt); margin-bottom: 10px; }
+.mo .empty-state .es-art { animation: es-float 6s var(--ease-in-out) infinite alternate; }
+@keyframes es-float { to { transform: translateY(-6px); } }
+.empty-state h1 { margin: 0; font: 400 clamp(28px, 4.6vw, 40px)/1.1 var(--font-display); letter-spacing: -0.015em; }
+.empty-state p { margin: 4px 0 18px; color: var(--muted); font-size: 16px; max-width: 42ch; }
+.empty-state .es-acts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.form label.f, .form .consent { transition: color var(--dur-2) var(--ease-out); }
+.form label.f:focus-within { color: var(--cobalt); }
+
+/* ---------- админ: разбор заказа ---------- */
+.lookup textarea { width: 100%; min-height: 120px; padding: 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font: 14px/1.5 var(--font-ui); }
+.lk-list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; }
+.lk-item { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.lk-item .media { aspect-ratio: 3 / 4; border-radius: 6px; }
+.lk-item h3 { margin: 0; font-size: 15px; }
+.lk-item dl { margin: 8px 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; font-size: 13px; }
+.lk-item dt { color: var(--muted); }
+.lk-item dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.lk-sum { margin-top: 14px; font-size: 14px; }
+
+/* ====================================================================
+   ДВИЖЕНИЕ. Анимируются только transform и opacity (исключение — штрих знака в заставке).
+   html.mo — движение разрешено (ставит скрипт в <head>); без JS и при «уменьшить движение» всё статично.
+   ==================================================================== */
+
+/* ---------- заставка (≈1,2 с): нить знака рисуется, уходит в линию под названием и «прошивает» буквы слева направо;
+   затем занавес поднимается. Тонкая полоса под ними — настоящий прогресс (видна, только если грузится дольше 0,7 с) ---------- */
+.pl, .pl-line { display: none; }
+.intro-full .pl {
+  display: grid; place-items: center; position: fixed; inset: 0; z-index: 100;
+  background: var(--paper); color: var(--ink);
+  box-shadow: 0 40px 80px -40px rgba(20, 26, 46, .35);
+}
+.pl-in { display: grid; justify-items: center; gap: 30px; padding: 24px; text-align: center; }
+.pl-lock { display: flex; align-items: center; gap: 14px; }
+.pl-rot { display: block; width: 64px; height: 64px; flex: none; color: var(--cobalt); }
+.pl-mark { display: block; width: 100%; height: 100%; overflow: visible; }
+.pl-mark .d { stroke-dasharray: 1 2; stroke-dashoffset: 0; }   /* пробел длиннее линии: в начале не видно даже точки скругления */
+.mo .pl-mark .d { stroke-dashoffset: 1.02; animation: pl-draw var(--dl, 440ms) var(--ease-in-out) var(--dd, 0ms) forwards; }
+.pl-mark .dot { transform-box: fill-box; transform-origin: center; }
+.mo .pl-mark .dot { transform: scale(0); animation: pl-dot 420ms var(--ease-spring) var(--dd, 440ms) forwards; }
+@keyframes pl-dot { to { transform: scale(1); } }
+@keyframes pl-draw { to { stroke-dashoffset: 0; } }
+.mark-img { width: auto; height: 30px; max-width: 160px; object-fit: contain; }
+/* название и нить под ним открываются одной «шторкой» (clip-path) — кончик нити ведёт буквы; буквы чуть поднимаются */
+.pl-word { position: relative; display: flex; font: 400 46px/1 var(--font-display); letter-spacing: .02em; white-space: nowrap; padding: 0 4px .2em 0; }
+.pl-word::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; border-radius: 2px; background: var(--cobalt); opacity: .55; }
+.pl-word span { display: inline-block; }
+.mo .pl-word { clip-path: inset(-30% 100% -30% 0); animation: pl-wipe 440ms var(--ease-in-out) 170ms forwards; }
+@keyframes pl-wipe { to { clip-path: inset(-30% -2% -30% 0); } }
+.mo .pl-word span { opacity: 0; transform: translate3d(0, .3em, 0); animation: pl-letter 380ms var(--ease-out) calc(190ms + var(--i) * 34ms) forwards; }
+@keyframes pl-letter { to { opacity: 1; transform: none; } }
+@media (max-width: 359.98px) { .pl-word { font-size: 38px; } .pl-rot { width: 54px; height: 54px; } }
+.pl-foot { display: grid; justify-items: center; gap: 10px; }
+.mo .pl-foot { opacity: 0; animation: pl-fade var(--dur-3) var(--ease-out) 700ms forwards; }
+@keyframes pl-fade { to { opacity: 1; } }
+.pl-bar { width: min(220px, 60vw); height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.pl-bar i, .pl-line i { display: block; height: 100%; background: var(--cobalt); transform: scaleX(0); transform-origin: 0 50%; transition: transform 260ms linear; }
+.pl-status { margin: 0; display: flex; gap: 10px; font-size: 13px; color: var(--muted); }
+.pl-pct { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+/* выход: занавес поднимается, знак и название уходят чуть быстрее (параллакс) */
+.pl.done .pl-foot { opacity: 0; transition: opacity var(--dur-2) var(--ease-out); animation: none; }
+.pl.out { transform: translate3d(0, -100%, 0); transition: transform 560ms var(--ease-in-out); pointer-events: none; }
+.pl.out .pl-in { transform: translate3d(0, -48px, 0); opacity: 0; transition: transform 480ms var(--ease-in), opacity 300ms var(--ease-in); }
+.pl.quick { opacity: 0; transition: opacity 160ms linear; pointer-events: none; }
+/* повторный визит на устройстве, ссылка на товар (и быстрый кэш) — только линия сверху */
+.intro-line .pl-line, .intro-none .pl-line, .pl-line.on { display: block; position: fixed; left: 0; right: 0; top: 0; z-index: 101; height: 2px; pointer-events: none; }
+.intro-none .pl-line:not(.on) { opacity: 0; animation: pl-fade 1ms linear 300ms forwards; }   /* видна, только если грузится дольше 300 мс */
+.pl-line.done i { opacity: 0; transition: transform 200ms linear, opacity var(--dur-3) var(--ease-out) 200ms; }
+
+/* ---------- герой: строки заголовка, фото (Ken Burns + смена ракурса), шёлковая нить ---------- */
+.hero-title .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
+.hero-title .w > span { display: inline-block; }
+.mo .hero.pre .hero-title .w > span { transform: translate3d(0, 108%, 0); }
+.mo .hero.pre .hero-text, .mo .hero.pre .hero-cta, .mo .hero.pre .hero-trust, .mo .hero.pre .hero-stats { opacity: 0; transform: translate3d(0, 14px, 0); }
+.mo .hero.pre .hero-art > * { clip-path: inset(100% 0 0 0); }
+.mo .hero.pre .hero-pattern { opacity: 0; }
+.mo .hero.pre .hero-pattern path { stroke-dashoffset: 1.02; }
+.mo .hero.play .hero-title .w > span { transition: transform var(--dur-5) var(--ease-out); transition-delay: calc(var(--ln, 0) * 60ms + 30ms); }
+.mo .hero.play .hero-text { transition: opacity var(--dur-4) var(--ease-out) 200ms, transform var(--dur-4) var(--ease-out) 200ms; }
+.mo .hero.play .hero-cta { transition: opacity var(--dur-4) var(--ease-out) 260ms, transform var(--dur-4) var(--ease-out) 260ms; }
+.mo .hero.play .hero-trust { transition: opacity var(--dur-4) var(--ease-out) 290ms, transform var(--dur-4) var(--ease-out) 290ms; }
+.mo .hero.play .hero-stats { transition: opacity var(--dur-4) var(--ease-out) 320ms, transform var(--dur-4) var(--ease-out) 320ms; }
+/* плитки героя: шторка снизу вверх (как фото карточек), и при первом показе, и когда фото приходят позже (повторный визит) */
+.mo .hero.play .hero-art > * { animation: art-in 1s var(--ease-out) 100ms both; }
+.mo .hero.play .hero-art > :nth-child(2) { animation-delay: 190ms; }
+.mo .hero.play .hero-art > :nth-child(3) { animation-delay: 280ms; }
+@keyframes art-in { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+/* параллакс при прокрутке (heroScrollFrame): фото внутри плиток отстают от страницы и чуть приближаются, нить фона —
+   медленнее всего. Свойства translate/scale ставятся прямо на 4 элемента (не переменной на героя — та пересчитывала
+   бы стиль всего героя каждый кадр) и отдельны от transform — не спорят с Ken Burns и откликом на касание */
+/* шёлковый отлив: широкая светлая полоса медленно проходит по кобальту раз в 14 с (только transform) */
+.hero::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 70%; pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, .075) 45%, rgba(255, 255, 255, .11) 50%, rgba(255, 255, 255, .075) 55%, transparent 100%);
+  transform: translate3d(-110%, 0, 0);
+}
+.mo .hero.play::before { animation: silk 14s var(--ease-in-out) 1.2s infinite; }
+.mo .hero.paused::before { animation-play-state: paused; }
+@keyframes silk { 0% { transform: translate3d(-110%, 0, 0); } 42%, 100% { transform: translate3d(160%, 0, 0); } }
+/* цифры героя считаются от нуля (heroCount); ширина зафиксирована по итоговому числу — соседи не сдвигаются */
+.hero-stats b { display: inline-block; }
+.mo .hero.play .hero-pattern { transition: opacity 1s var(--ease-out); }
+.mo .hero.play .hero-pattern path { transition: stroke-dashoffset 2.6s var(--ease-in-out) .15s; }
+.hero-art .art .media img.b { opacity: 0; }
+.mo .hero-art .art .media img { animation: kb 18s var(--ease-in-out) infinite alternate; }
+.mo .hero-art .art .media img.b { animation: kb 18s var(--ease-in-out) infinite alternate, xf 16s var(--ease-in-out) infinite; }
+.mo .hero-art .art:nth-child(2) .media img { animation-delay: -6s, 5s; }
+.mo .hero-art .art:nth-child(3) .media img { animation-delay: -12s, 10s; }
+.mo .hero-art .art:nth-child(1) .media img.b { animation-delay: 0s, 1s; }
+.mo .hero.paused .hero-art img, .mo .hero.paused .hero-pattern, .mo .hero.paused .hero-pattern path { animation-play-state: paused; }
+@keyframes kb { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.08) translate3d(-1.6%, -1.2%, 0); } }
+@keyframes xf { 0%, 42% { opacity: 0; } 50%, 92% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- появление при прокрутке: секции главной, карточки, ленты ---------- */
+.mo .rv { opacity: 0; transform: translate3d(0, 22px, 0); }
+.mo .rv.in { opacity: 1; transform: none; transition: opacity var(--dur-4) var(--ease-out), transform var(--dur-4) var(--ease-out); transition-delay: var(--rv-d, 0ms); }
+/* фото вещей везде появляются одинаково — шторкой снизу вверх (clip-path) с лёгким «приближением» снимка, текст —
+   следом. Карточка каталога сама не двигается (сетка не «плывёт»); лесенка по рядам — --rv-d из armReveal */
+.mo .card.rv { opacity: 1; transform: none; }
+.mo .card.rv .media { clip-path: inset(100% 0 0 0); }
+.mo .card.rv .media img { scale: 1.12; }
+.mo .card.rv .info { opacity: 0; transform: translate3d(0, 10px, 0); }
+.mo .card.rv.in .media { clip-path: inset(0); transition: clip-path 820ms var(--ease-out) var(--rv-d, 0ms), transform var(--dur-3) var(--ease-out); }
+.mo .card.rv.in .media img { scale: 1; transition: scale 1.1s var(--ease-out) var(--rv-d, 0ms), opacity var(--dur-4) var(--ease-out), transform var(--dur-4) var(--ease-out); }
+.mo .card.rv.in .info { opacity: 1; transform: none; transition: opacity var(--dur-4) var(--ease-out) calc(var(--rv-d, 0ms) + 160ms), transform var(--dur-4) var(--ease-out) calc(var(--rv-d, 0ms) + 160ms); }
+/* сдвиг только по вертикали: горизонтальный сбил бы точки прилипания (scroll-snap) ленты */
+.mo .rv .rail > *, .mo .rv .tiles > * { opacity: 0; transform: translate3d(0, 18px, 0); }
+.mo .rv.in .rail > *, .mo .rv.in .tiles > * { opacity: 1; transform: none; transition: opacity var(--dur-4) var(--ease-out), transform var(--dur-4) var(--ease-out); transition-delay: calc(var(--k, 8) * 55ms + 100ms); }
+.mo .rv .rail > * .media, .mo .rv .tiles > * .media, .mo .gsec.rv .gt-media { clip-path: inset(100% 0 0 0); }
+.mo .rv.in .rail > * .media, .mo .rv.in .tiles > * .media, .mo .gsec.rv.in .gt-media { clip-path: inset(0); transition: clip-path 820ms var(--ease-out) calc(var(--k, 0) * 55ms + 100ms), transform var(--dur-2) var(--ease-out); }
+/* заголовки секций: короткая шёлковая нить над заголовком протягивается слева направо при появлении */
+.sec-head h2 { position: relative; }
+.sec-head h2::before { content: ""; position: absolute; left: 0; top: -14px; width: 36px; height: 1.5px; border-radius: 2px; background: var(--cobalt); opacity: .7; transform-origin: 0 50%; }
+.mo .rv .sec-head h2::before { transform: scaleX(0); }
+.mo .rv.in .sec-head h2::before { transform: scaleX(1); transition: transform 900ms var(--ease-in-out) calc(var(--rv-d, 0ms) + 180ms); }
+/* «Бренды» на главной: бесконечная лента знаков (при «уменьшить движение» — прежняя сетка). Пауза — наведение, фокус,
+   лента за экраном (.off — ставит IntersectionObserver) */
+.bmarq { position: relative; overflow: hidden; padding: 6px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent); }
+.bm-track { display: flex; width: max-content; animation: marq var(--marq, 70s) linear infinite; }
+.bmarq:hover .bm-track, .bmarq:focus-within .bm-track, .bmarq.off .bm-track { animation-play-state: paused; }
+@keyframes marq { to { transform: translate3d(-50%, 0, 0); } }
+.bm-track a { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; flex: none; min-width: 150px; height: 96px; padding: 0 30px; color: var(--ink); text-decoration: none; }
+.bm-track .bm-mark { height: 28px; max-width: 150px; }
+.bm-track .bm-mark img { opacity: .78; transition: opacity var(--dur-2) var(--ease-out); }
+.bm-track .bword { font-size: clamp(15px, 1.8vw, 18px); white-space: nowrap; }
+.bm-track .bm-n { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bm-track a:hover .bm-mark img, .bm-track a:focus-visible .bm-mark img { opacity: 1; }
+.bm-track a:hover .bword { color: var(--cobalt); }
+@media (min-width: 900px) { .bm-track a { height: 112px; padding: 0 40px; } .bm-track .bm-mark { height: 32px; } }
+.rail > :nth-child(1), .tiles > :nth-child(1) { --k: 0; } .rail > :nth-child(2), .tiles > :nth-child(2) { --k: 1; }
+.rail > :nth-child(3), .tiles > :nth-child(3) { --k: 2; } .rail > :nth-child(4), .tiles > :nth-child(4) { --k: 3; }
+.rail > :nth-child(5), .tiles > :nth-child(5) { --k: 4; } .rail > :nth-child(6), .tiles > :nth-child(6) { --k: 5; }
+.rail > :nth-child(7), .tiles > :nth-child(7) { --k: 6; } .rail > :nth-child(8), .tiles > :nth-child(8) { --k: 7; }
+
+/* ---------- карточка: подъём и второе фото (мышь), отклик на касание ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .card::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 3 / 4; border-radius: 4px; pointer-events: none;
+    box-shadow: 0 22px 36px -22px rgba(20, 26, 46, .55); opacity: 0;
+    transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
+  }
+  .card .media { transition: transform var(--dur-3) var(--ease-out); }
+  .card:hover .media, .card:hover::before { transform: translate3d(0, -4px, 0); }
+  .card:hover::before { opacity: 1; }
+  .card:hover .media img { transform: scale(1.035); }
+  .mcard .media img, .tile .media img { transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-4) var(--ease-out); }
+  .mcard-link:hover .media img, .tile:hover .media img { transform: scale(1.04); }
+}
+@media (hover: none) {
+  .card .media, .mcard .media, .tile .media, .hero-art .art { transition: transform var(--dur-2) var(--ease-out); }
+  .card:active .media, .mcard-link:active .media, .tile:active .media, .hero-art .art:active { transform: scale(.975); transition-duration: var(--dur-1); }
+}
+
+/* ---------- фото: мерцающая заглушка, пока грузится ---------- */
+.media.ld::after, .sk .media::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 25%, var(--shimmer) 50%, transparent 75%);
+  transform: translate3d(-100%, 0, 0);
+}
+.card .media.ld::after, .mcard .media.ld::after, .tile .media.ld::after { background: linear-gradient(100deg, transparent 25%, var(--shimmer-w) 50%, transparent 75%); }
+/* блик проходит за 1,1 с и делает паузу — спокойнее, чем непрерывное мерцание */
+.mo .media.ld::after, .mo .sk .media::after { animation: shimmer 1.8s var(--ease-in-out) infinite; }
+.mo .rv:not(.in) .media.ld::after { animation: none; }       /* за экраном не мерцаем */
+.mo .media.ld > img:not(.alt):not(.b) { opacity: 0; }
+@keyframes shimmer { 0% { transform: translate3d(-100%, 0, 0); } 62%, 100% { transform: translate3d(100%, 0, 0); } }
+/* тёмная тема: вещи сняты на белом — у мест под фото белая подложка (снимки — как карточки на тёмном, а не дыры).
+   Пока фото грузится или его нет — тёмная заглушка, чтобы экран не мигал белыми прямоугольниками */
+@media (prefers-color-scheme: dark) {
+  :where(:root:not(.tg-light)) .media, :where(:root:not(.tg-light)) .pv-gallery, :where(:root:not(.tg-light)) .pv-thumb, :where(:root:not(.tg-light)) .gt-media { background: #fff; }
+  :where(:root:not(.tg-light)) .media.ld, :where(:root:not(.tg-light)) .media.noimg, :where(:root:not(.tg-light)) .media.gsk, :where(:root:not(.tg-light)) .sk .media, :where(:root:not(.tg-light)) .card.sk .media, :where(:root:not(.tg-light)) .tile > .media:empty { background: var(--media); }
+  :where(:root:not(.tg-light)) .pv-gallery .pv-thumbs { background: var(--paper); }
+}
+:where(.tg-dark) .media, :where(.tg-dark) .pv-gallery, :where(.tg-dark) .pv-thumb, :where(.tg-dark) .gt-media { background: #fff; }
+:where(.tg-dark) .media.ld, :where(.tg-dark) .media.noimg, :where(.tg-dark) .media.gsk, :where(.tg-dark) .sk .media, :where(.tg-dark) .card.sk .media, :where(.tg-dark) .tile > .media:empty { background: var(--media); }
+:where(.tg-dark) .pv-gallery .pv-thumbs { background: var(--paper); }
+
+/* ---------- мелочи: нажатия, чипы, код, ленты ---------- */
+.btn, .order, .hdr-contact, .filters-btn, .chip, .pill, .icon-btn, .rail-btn, .code, .pv-share, .linkbtn { transition: transform var(--dur-1) var(--ease-out); }
+.btn:active:not(:disabled), a.order:active, .hdr-contact:active, .filters-btn:active, .chip:active:not(:disabled), .pill:active, .icon-btn:active, .rail-btn:active:not(:disabled) { transform: scale(.96); }
+/* «магнитные» главные кнопки (только мышь): кнопка тянется к курсору на несколько пикселей — свойство translate
+   (не transform: нажатие scale(.96) остаётся своим), ставит bindMagnet */
+.btn.mag { transition: transform var(--dur-1) var(--ease-out), translate var(--dur-4) var(--ease-out), background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out); }
+.btn.mag.pull { transition: transform var(--dur-1) var(--ease-out), translate var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out); }
+/* «В корзину»: снимок вещи летит дугой к значку корзины (flyToCart: внешний слой — по горизонтали, внутренний — по
+   вертикали со своей кривой, вместе — дуга; только transform и opacity) */
+.fly { position: fixed; left: 0; top: 0; z-index: 95; pointer-events: none; }
+.fly-y { display: block; }
+.fly img { display: block; width: 64px; height: 64px; object-fit: cover; border-radius: 12px; background: #fff; box-shadow: 0 14px 30px -12px rgba(20, 26, 46, .55); }
+.mo .chip[aria-pressed="true"] { animation: chip-on var(--dur-3) var(--ease-spring); }
+@keyframes chip-on { from { transform: scale(.9); } }
+.mo .code.done svg { animation: pop var(--dur-3) var(--ease-spring); }
+@keyframes pop { from { transform: scale(.4) rotate(-20deg); opacity: 0; } }
+/* края ленты растворяются, когда там есть что прокрутить */
+.rail.fade-l { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 56px); mask-image: linear-gradient(90deg, transparent 0, #000 56px); }
+.rail.fade-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
+.rail.fade-l.fade-r { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent); }
+
+/* ---------- окно товара: закрытие без View Transitions (запасной путь) ---------- */
+.pv.vt-on .pv-box, .pv.vt-on .pv-scrim { animation: none; }
+.pv.leaving { pointer-events: none; }
+.pv.leaving .pv-scrim { animation: pv-out var(--dur-2) var(--ease-in) forwards; }
+.pv.leaving .pv-box { animation: pv-pop-out var(--dur-2) var(--ease-in) forwards; }
+@keyframes pv-out { to { opacity: 0; } }
+@keyframes pv-pop-out { to { opacity: 0; transform: translateY(12px) scale(.985); } }
+@keyframes pv-down { to { opacity: .4; transform: translateY(48px); } }
+@media (max-width: 819.98px) { .pv.leaving .pv-box { animation-name: pv-down; } }
+
+/* ---------- View Transitions: карточка → окно товара, смена страниц ---------- */
+html[data-vt="pv"] .pv-box { view-transition-name: pv-sheet; }
+html[data-vt="route"] .site-header { view-transition-name: hdr; }
+::view-transition-group(pv-media) { animation-duration: var(--dur-4); animation-timing-function: var(--ease-out); overflow: hidden; border-radius: 6px; }
+::view-transition-old(pv-media), ::view-transition-new(pv-media) { width: 100%; height: 100%; object-fit: cover; }
+::view-transition-old(pv-media) { animation-duration: var(--dur-3); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-3); }
+::view-transition-new(pv-sheet) { animation: vt-sheet-in var(--dur-4) var(--ease-out) both; }
+::view-transition-old(pv-sheet) { animation: vt-sheet-out var(--dur-3) var(--ease-in) both; }
+@keyframes vt-sheet-in { from { opacity: 0; transform: translateY(18px) scale(.985); } }
+@keyframes vt-sheet-out { to { opacity: 0; transform: translateY(12px) scale(.985); } }
+@media (max-width: 819.98px) {
+  @keyframes vt-sheet-in { from { opacity: .3; transform: translateY(42%); } }
+  @keyframes vt-sheet-out { to { opacity: .3; transform: translateY(50%); } }
+}
+html[data-vt="route"]::view-transition-old(root) { animation: vt-out var(--dur-2) var(--ease-in) both; }
+html[data-vt="route"]::view-transition-new(root) { animation: vt-in var(--dur-4) var(--ease-out) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-10px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(16px); } }
+
+/* ---------- Telegram Mini App (класс tg на <html> — только внутри Telegram, см. tgInit) ---------- */
+/* «Написать» в шапке не нужен — покупатель уже в Telegram (контакты в окне товара, меню и на страницах остаются);
+   значок поиска — как в обычном браузере */
+html.tg .hdr-contact { display: none; }
+/* высота видимой части окна Telegram (--tg-vh = WebApp.viewportStableHeight) вместо 100vh: Mini App может быть
+   раскрыта не целиком — окно товара, меню, панель фильтров и тост держатся в видимой части */
+html.tg .pv, html.tg .drawer { bottom: auto; height: var(--tg-vh, 100%); }
+html.tg .toast { bottom: calc(100% - var(--tg-vh, 100%) + 20px); }
+html.tg .sugg { max-height: min(calc(var(--tg-vh, 100vh) * .7), 430px); }
+html.tg .page { min-height: calc(var(--tg-vh, 100vh) * .62); }
+@media (max-width: 899.98px) {
+  html.tg .filters { bottom: max(0px, calc(100% - var(--tg-vh, 100%))); max-height: calc(var(--tg-vh, 100vh) * .88); }
+}
+@media (min-width: 900px) { html.tg .filters { max-height: calc(var(--tg-vh, 100vh) - var(--hdr)); } }
+@media (max-width: 819.98px) { html.tg .pv-stage { max-height: calc(var(--tg-vh, 100vh) * .74); } }
+

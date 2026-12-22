@@ -46,6 +46,7 @@ from datetime import datetime
 from pathlib import Path
 
 import catalog_files
+import page_build
 
 ROOT = Path(__file__).parent
 SITE = ROOT / "site"
@@ -300,7 +301,7 @@ def build_output(out: Path, data_files: list[str], own_img: bool = False) -> Non
             shutil.copytree(SITE / d, out / d)
     (out / ".nojekyll").write_text("", encoding="utf-8")
     page = (out / "index.html").read_text(encoding="utf-8")
-    (out / "index.html").write_text(inject_meta(inject_announce(page, SITE), out, SITE), encoding="utf-8", newline="")
+    (out / "index.html").write_text(page_build.compact(inject_meta(inject_announce(page, SITE), out, SITE)), encoding="utf-8", newline="")
 
 
 def ensure_repo(out: Path, remote: str | None) -> None:

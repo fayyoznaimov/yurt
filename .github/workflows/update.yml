@@ -28,6 +28,9 @@ on:
     paths:
       - config.json
       - site/index.html
+      - page/**
+      - page_build.py
+      - deploy.py
       - site/content.json
       - site/brands.json
       - site/img/brands/**
@@ -139,7 +142,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install --quiet requests
+      - run: python -m pip install --quiet requests rjsmin rcssmin
       - name: Имя для коммитов
         run: |
           git config --global user.name "github-actions[bot]"
@@ -154,7 +157,7 @@ jobs:
           path: data/
           merge-multiple: true
       - name: Сборка сайта
-        run: python run.py --offline
+        run: python page_build.py && python run.py --offline
       - name: Сводка по источникам
         if: always()
         run: python datastore.py summary

@@ -484,7 +484,7 @@ class Handler(BaseHTTPRequestHandler):
                 except (OSError, ValueError, KeyError, IndexError) as e:
                     return self.send(500, f"products.json не собран: {e.__class__.__name__}: {e}")
         if rel == "index.html":
-            html = (SITE / "index.html").read_text(encoding="utf-8")
+            html = Path(OPT.get("page") or SITE / "index.html").read_text(encoding="utf-8")
             if "tgmock" in q:
                 html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<script src="/__tg/mock.js"></script>', 1)
             return self.send(200, html, TYPES[".html"], self.csp())
@@ -578,8 +578,9 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--delay-img", type=int, default=0, metavar="МС", help="задержка фото")
     ap.add_argument("--imgtok", action="store_true",
                     help="как со своим хостом фото: токены вместо адресов, фото по /__imgh/p/<токен>.<ширина>.webp")
+    ap.add_argument("--page", default="", metavar="ФАЙЛ", help="страница вместо site/index.html (например, сжатая для публикации)")
     a = ap.parse_args(argv)
-    OPT.update(port=a.port_pos or a.port, img=a.img, placeholder=a.placeholder, dead=a.dead,
+    OPT.update(page=str(Path(a.page).resolve()) if a.page else "", port=a.port_pos or a.port, img=a.img, placeholder=a.placeholder, dead=a.dead,
                delay_data=a.delay_data, delay_img=a.delay_img, imgtok=a.imgtok)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
