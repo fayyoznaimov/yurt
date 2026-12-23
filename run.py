@@ -438,6 +438,8 @@ def passes(p: dict, f: dict) -> bool:
         return False
     if f.get("only_with_sizes") and not p.get("sizes"):
         return False
+    if only_kids_sizes(p.get("sizes")):
+        return False
     return p.get("in_stock", True)
 
 
@@ -485,7 +487,16 @@ def stats(items: list[dict]) -> dict | None:
 
 
 
-ONE_SIZE = {"--", "-", "ONESIZE", "ONE SIZE", "OS", "TU", "UNI", "UNICA", "STD", "STANDART", "TEK EBAT"}
+# «0 AY» (0 месяцев) магазин ставит взрослым картхолдерам вместо «без размера»
+ONE_SIZE = {"--", "-", "ONESIZE", "ONE SIZE", "OS", "TU", "UNI", "UNICA", "STD", "STANDART", "TEK EBAT", "0 AY"}
+# Размер — возраст ребёнка: «3-4 Yaş», «5 anni», «9M», «12 ay»
+KIDS_SIZE_RE = re.compile(r"^\s*(?!0\s)\d{1,2}(?:\s*-\s*\d{1,2})?\s*(?:ya[şs]|anni|years?|yrs?|ay|mesi|months?|m)\s*$", re.I)
+
+
+def only_kids_sizes(sizes) -> bool:
+    """Все размеры — детские (возраст): вещь детская, даже если магазин назвал её мужской. Детское не продаём."""
+    sizes = [str(s) for s in sizes or [] if str(s).strip()]
+    return bool(sizes) and all(KIDS_SIZE_RE.match(s) for s in sizes)
 
 
 def clean_sizes(sizes) -> list[str]:
